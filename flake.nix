@@ -2,13 +2,36 @@
    description = "NixOS Askepios";
 
    inputs = {
-      nixpkgs.url = "github:NixOS/nixpxgs/nixos-26.11";
+      nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+
+      #Anadir Home manager como input
+      home-manager = {
+         url = "github:nix-community/home-manager/release-26.11";
+	 inputs.nixpkgs.follows = "nixpkgs";
+      };
+
+      noctalia = {
+         url = "github:noctalia-dev/noctalia/cachix";
+      };
    };
 
-   outputs = { self, nixpkgs, ...}: {
-      nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
+   outputs = { self, nixpkgs, home-manager, ...}@inputs: {
+      nixosConfigurations."nixos" = nixpkgs.lib.nixosSystem {
          system = "x86_64-linux";
-	 modules = [ ./configuration.nix ];
+	 specialArgs = { inherit inputs; }; # Pasa los inputs a los modulos
+	 modules = [ 
+	    ./configuration.nix 
+            ./hardware-configuration.nix
+
+	    #anadir el modulo nixOS de home manager
+	    home-manager.nixosModules.home-manager
+	    {
+               home-manager.useGlobalPkgs = true;
+	       home-manager.useUserPackages = true;
+	       home-manager.users.askepios = import ./home.nix; #Mi config de usuario
+	       home-manager.extraSpecialArgs = { inherit inputs; }; #Para usar inputs en home.nix
+	    }
+	 ];
       };
    };
 }
