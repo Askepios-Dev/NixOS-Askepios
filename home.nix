@@ -4,6 +4,24 @@
   home.username = "askepios";
   home.homeDirectory = "/home/askepios";
   home.stateVersion = "26.11";
+  home.packages = with pkgs; [
+     bibata-cursors
+  ];
+
+  # Cursor global para GTK / X11 / Wayland
+    home.pointerCursor = {
+       enable = true;
+       name = "Bibata-Modern-Ice";
+       package = pkgs.bibata-cursors;
+       size = 24;
+       gtk.enable = true;
+       x11.enable = true;
+    };
+
+    home.sessionVariables = {
+       HYPRCURSOR_THEME = "Bibata-Modern-Ice";
+       HYPRCURSOR_SIZE = "24";
+    };
 
   imports = [ inputs.noctalia.homeModules.default ];
 
@@ -29,6 +47,7 @@
       env = [
         { _args = [ "XCURSOR_SIZE" "24" ]; }
         { _args = [ "HYPRCURSOR_SIZE" "24" ]; }
+        { _args = [ "HYPRCURSOR_THEME" "Bibata-Modern-Ice" ]; }
       ];
 
       # --- Keybinds ---
@@ -48,6 +67,7 @@
 
         # --- Launcher de Noctalia con solo SUPER ---
         { _args = [ "Super_L" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle launcher")'') (lib.generators.mkLuaInline "{ release = true }") ]; }
+        { _args = [ "SUPER + ESCAPE" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle session")'') ]; }
 
         # --- Mover ventanas ---
         { _args = [ "SUPER + SHIFT + 1" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "1" })'') ]; }
@@ -55,6 +75,24 @@
         { _args = [ "SUPER + SHIFT + 3" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "3" })'') ]; }
         { _args = [ "SUPER + SHIFT + 4" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "4" })'') ]; }
         { _args = [ "SUPER + SHIFT + 5" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "5" })'') ]; }
+
+        # --- Mover ventana con SUPER + CTRL + flechas ---
+        { _args = [ "SUPER + CTRL + left"  (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "l" })'') ]; }
+        { _args = [ "SUPER + CTRL + right" (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "r" })'') ]; }
+        { _args = [ "SUPER + CTRL + up"    (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "u" })'') ]; }
+        { _args = [ "SUPER + CTRL + down"  (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "d" })'') ]; }
+
+        # --- Redimensionar ventana con SUPER + SHIFT + flechas ---
+        { _args = [ "SUPER + SHIFT + left"  (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = -50, y = 0, relative = true })'') ]; }
+        { _args = [ "SUPER + SHIFT + right" (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = 50, y = 0, relative = true })'') ]; }
+        { _args = [ "SUPER + SHIFT + up"    (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = 0, y = -50, relative = true })'') ]; }
+        { _args = [ "SUPER + SHIFT + down"  (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = 0, y = 50, relative = true })'') ]; }
+
+        # --- Mover ventana arrastrando con SUPER + clic izquierdo ---
+        { _args = [ "SUPER + mouse:272" (lib.generators.mkLuaInline "hl.dsp.window.drag()") (lib.generators.mkLuaInline "{ mouse = true }") ]; }
+
+        # --- Redimensionar ventana arrastrando con SUPER + clic derecho ---
+        { _args = [ "SUPER + mouse:273" (lib.generators.mkLuaInline "hl.dsp.window.resize()") (lib.generators.mkLuaInline "{ mouse = true }") ]; }
 
         # --- Capturas ---
         { _args = [ "Print" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg screenshot-region")'') ]; }
@@ -123,7 +161,7 @@
 
   home.shellAliases = {
      rebuild = "sudo nixos-rebuild switch --flake ~/nixos#nixos";
-  }
+  };
 
   # ┌──────────────────────────────────────────────────────────┐
   # │  CONFIGURACIÓN DE FastFetch                              │
@@ -182,7 +220,19 @@
       background_blur = 5;
       dynamic_background_opacity = true;
       enable_audio_bell = false;
+      remember_window_size = "no";
     };
+  };
+
+  programs.ssh = {
+     enable = true;
+     settings = {
+        "github.com" = {
+        User = "git";
+        IdentityFile = "~/.ssh/id_ed25519";
+        IdentitiesOnly = true;
+        };
+     };
   };
 
   # ┌──────────────────────────────────────────────────────────┐

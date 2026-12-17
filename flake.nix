@@ -5,11 +5,22 @@
       nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
       helium.url = "github:oxcl/nix-flake-helium-browser";
 
+      # Greeter
+      noctalia-greeter = {
+         url = "github:noctalia-dev/noctalia-greeter";
+         inputs.nixpkgs.follows = "nixpkgs";
+      };
+
+      #ArtCraft apps
+      nix-craftapps = {
+         url = "github:olafkfreund/nix-craftapps";
+         inputs.nixpkgs.follows = "nixpkgs";
+      };
+
       #Anadir Home manager como input
       home-manager = {
          url = "github:nix-community/home-manager/release-26.11";
-	 inputs.nixpkgs.follows = "nixpkgs";
-
+	     inputs.nixpkgs.follows = "nixpkgs";
       };
 
       noctalia = {
@@ -17,11 +28,19 @@
       };
    };
 
-   outputs = { self, nixpkgs, home-manager, helium, ...}@inputs: {
+   outputs = { self, nixpkgs, home-manager, helium, nix-craftapps, ...}@inputs: {
       nixosConfigurations."nixos" = nixpkgs.lib.nixosSystem {
          system = "x86_64-linux";
 	 specialArgs = { inherit inputs; }; # Pasa los inputs a los modulos
 	 modules = [
+
+        #Noctalia Greeter
+        inputs.noctalia-greeter.nixosModules.default
+
+        # Craft Apps
+        nix-craftapps.nixosModules.default
+
+        # Helium Browser
         helium.nixosModules.default {
            programs.helium.enable = true;
         }

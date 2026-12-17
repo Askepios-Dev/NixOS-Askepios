@@ -13,6 +13,7 @@
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.timeout = 0;
 
   networking.hostName = "nixos"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
@@ -79,21 +80,29 @@
     foot 	    #Terminal
     cava	    #Visualizador de audio
     htop	    #Monitoreo de sistema
-    pciutils    #Inspeccionar dispositivos
+    pciutils
     emacs       #Editor de codigo, notas, agenda
     kitty       #terminal
     spotify     #Musica
     iosevka     #Font
     ranger      #Navegador de archivos en terminal
+    yazi        #Alternativa a ranger
 ];
+
+  #Artcraft Apps
+  programs.craftapps = {
+     enable = true;
+     apps.photocraft.enable = true;
+     apps.wordcraft.enable = true;
+  };
 
   # Enable the X11 windowing system.
   # You can disable this if you're only using the Wayland session.
   services.xserver.enable = true;
 
   # Enable the KDE Plasma Desktop Environment.
-  services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;
+  # services.displayManager.sddm.enable = true;
+  # services.desktopManager.plasma6.enable = true;
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -134,7 +143,7 @@
   };
 
   # Install firefox.
-  programs.firefox.enable = true;
+  # programs.firefox.enable = true;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
