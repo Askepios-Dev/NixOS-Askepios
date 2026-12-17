@@ -75,13 +75,16 @@
     ripgrep     #Buscador de extenciones
     fd          #Buscador de archivos
     fastfetch	#Larp
-    neovim	#Editor de codigo
-    foot	#Terminal
-    cava	#Visualizador de audio
-    htop	#Monitoreo de sistema
+    neovim	    #Editor de codigo
+    foot 	    #Terminal
+    cava	    #Visualizador de audio
+    htop	    #Monitoreo de sistema
     pciutils    #Inspeccionar dispositivos
     emacs       #Editor de codigo, notas, agenda
     kitty       #terminal
+    spotify     #Musica
+    iosevka     #Font
+    ranger      #Navegador de archivos en terminal
 ];
 
   # Enable the X11 windowing system.
@@ -188,8 +191,11 @@
      experimental-features = [ "nix-command" "flakes" ];
 
      #cache de noctalia
-     extra-substituters = [ "https://noctalia.cachix.org" ];
-     extra-trusted-public-keys = [ "noctalia.cachix.org-1:pCOR47nnME05thcxNDtzWp0xNFQsBRglJzxWPp3dkU4=" ];
+     substituters = [ "https://noctalia.cachix.org" ];
+     trusted-substituters = [ "https://noctalia.cachix.org" ]; 
+     trusted-public-keys = [ "noctalia.cachix.org-1:pCOR47nnME05thcxNDtzWp0xNFQsBRglJzxWPp3dkU4=" ];
+
+     trusted-users = [ "root" "@wheel" ];
   };
   system.stateVersion = "26.11"; # Did you read the comment?
 
