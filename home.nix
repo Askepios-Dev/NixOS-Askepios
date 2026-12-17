@@ -6,6 +6,7 @@
   home.stateVersion = "26.11";
   home.packages = with pkgs; [
      bibata-cursors
+     spotatui
   ];
 
   # Cursor global para GTK / X11 / Wayland
@@ -20,7 +21,7 @@
 
     home.sessionVariables = {
        HYPRCURSOR_THEME = "Bibata-Modern-Ice";
-       HYPRCURSOR_SIZE = "24";
+       HYPRCURSOR_SIZE = "18";
     };
 
   imports = [ inputs.noctalia.homeModules.default ];
@@ -110,7 +111,15 @@
       on = {
         _args = [
           "hyprland.start"
-          (lib.generators.mkLuaInline ''function() hl.exec_cmd("noctalia") end'')
+          (lib.generators.mkLuaInline ''
+             function()
+                hl.exec_cmd("noctalia")
+                hl.exec_cmd("helium", { workspace = "2 silent" })
+                hl.exec_cmd("spotify", { workspace = "4 silent" })
+                hl.exec_cmd("rym", { workspace = "4 silent" })
+                hl.exec_cmd("htop", { workspace = "5 silent" })
+             end
+            '')
         ];
       };
 
@@ -161,6 +170,7 @@
 
   home.shellAliases = {
      rebuild = "sudo nixos-rebuild switch --flake ~/nixos#nixos";
+     clean = "sudo nix-collect-garbage -d";
   };
 
   # ┌──────────────────────────────────────────────────────────┐
@@ -171,7 +181,7 @@
     settings = {
       logo = {
         type = "builtin";
-        source = "nixos_small";
+        source = "nixos_old_small";
         padding = { right = 1; };
       };
       display = {
