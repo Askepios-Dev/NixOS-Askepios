@@ -77,9 +77,21 @@
 
   programs.hyprland.enable = true;
   programs.steam.enable = true;
+  programs.qylock = {
+    enable = true;
+    theme = "star-rail";
+  };
   
   # Apps
   environment.systemPackages = with pkgs; [
+    # Paquetes para el greeter
+    # ------------------------
+    gst_all_1.gstreamer
+    gst_all_1.gst-plugins-base
+    gst_all_1.gst-plugins-good
+    gst_all_1.gst-plugins-bad
+    gst_all_1.gst-plugins-ugly
+    # ------------------------
     git         #Gestor de actualizaciones
     ripgrep     #Buscador de extenciones
     fd          #Buscador de archivos
@@ -109,7 +121,11 @@
   services.xserver.enable = true;
 
   # Enable the KDE Plasma Desktop Environment.
-  # services.displayManager.sddm.enable = true;
+  services.displayManager.sddm = {
+    enable = true;
+    wayland.enable = true;
+  };
+
   # services.desktopManager.plasma6.enable = true;
 
   # Configure keymap in X11
