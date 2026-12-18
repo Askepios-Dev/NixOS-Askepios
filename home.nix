@@ -1,5 +1,34 @@
 { pkgs, inputs, lib, ... }:
 
+let
+  # ┌──────────────────────────────────────────────────────────┐
+  # │  PALETA "TAYAMA" — monocromática oscura, tinta + crema   │
+  # │  Todo el sistema (Noctalia, kitty, emacs, GTK, Hyprland) │
+  # │  sale de estos mismos colores.                           │
+  # └──────────────────────────────────────────────────────────┘
+  c = {
+    bg      = "#161614";   # fondo principal (tinta tibia)
+    bgAlt   = "#1e1e1b";   # superficies secundarias
+    bgHi    = "#2a2a26";   # hover / selección
+    line    = "#4a4943";   # bordes y separadores
+    fgDim   = "#8e8b80";   # texto secundario
+    fg      = "#e9e4d4";   # texto principal (crema)
+    fgHi    = "#f5f1e4";   # texto resaltado
+    error   = "#c9695c";
+
+    # ANSI apagados para que el terminal siga la estética B/N
+    black   = "#161614";  red     = "#b5655a";  green   = "#8c9a76";  yellow  = "#c4b184";
+    blue    = "#7f929e";  magenta = "#9c8797";  cyan    = "#7f9c98";  white   = "#cfcabb";
+    bBlack  = "#4a4943";  bRed    = "#cf7c70";  bGreen  = "#a3b28b";  bYellow = "#d9c698";
+    bBlue   = "#97abb8";  bMagenta= "#b5a0b0";  bCyan   = "#98b5b0";  bWhite  = "#f5f1e4";
+  };
+
+  noHash = s: lib.removePrefix "#" s;
+
+  wallpaper = "/home/askepios/Pictures/Wallpapers/tayama.jpg";
+  uiFont    = "Iosevka Nerd Font";
+  monoFont  = "Iosevka Nerd Font Mono";
+in
 {
   home.username = "askepios";
   home.homeDirectory = "/home/askepios";
@@ -8,6 +37,49 @@
      bibata-cursors
      spotatui
   ];
+
+  # ── Archivos que viajan con el flake ──────────────────────────
+  # home.file.".local/share/wallpapers/tayama.jpg".source = ./wallpapers/tayama.jpg;
+
+  # Emacs (XDG: ~/.config/emacs). Si ya usas ~/.emacs.d, cambia la ruta.
+  xdg.configFile."emacs/early-init.el".source   = ./emacs/early-init.el;
+  xdg.configFile."emacs/init.el".source         = ./emacs/init.el;
+  xdg.configFile."emacs/tayama-theme.el".source = ./emacs/tayama-theme.el;
+
+  # Paleta personalizada para Noctalia
+  xdg.configFile."noctalia/palettes/Tayama.json".text = builtins.toJSON {
+    dark = {
+      mPrimary          = c.fg;
+      mOnPrimary        = c.bg;
+      mSecondary        = c.white;
+      mOnSecondary      = c.bg;
+      mTertiary         = c.fgDim;
+      mOnTertiary       = c.bg;
+      mError            = c.error;
+      mOnError          = c.bg;
+      mSurface          = c.bg;
+      mOnSurface        = c.fg;
+      mSurfaceVariant   = c.bgAlt;
+      mOnSurfaceVariant = c.fgDim;
+      mOutline          = c.line;
+      mShadow           = "#000000";
+      mHover            = c.bgHi;
+      mOnHover          = c.fgHi;
+      terminal = {
+        background  = c.bg;
+        foreground  = c.fg;
+        cursor      = c.fg;
+        cursorText  = c.bg;
+        selectionBg = c.fg;
+        selectionFg = c.bg;
+        normal = { inherit (c) black red green yellow blue magenta cyan white; };
+        bright = {
+          black = c.bBlack; red = c.bRed; green = c.bGreen; yellow = c.bYellow;
+          blue = c.bBlue; magenta = c.bMagenta; cyan = c.bCyan; white = c.bWhite;
+        };
+      };
+    };
+  };
 
   # Cursor global para GTK / X11 / Wayland
     home.pointerCursor = {
@@ -123,37 +195,37 @@
         ];
       };
 
-      # --- Teclado Dvorak y transparencia/blur global ---
+      # --- Teclado Dvorak + estilo plano, sin redondeo ni transparencia ---
       config = {
         input = {
           kb_layout = "us";
           kb_variant = "dvorak";
         };
 
+        # Ventanas pegadas entre sí y contra la barra, solo una línea fina de borde
         general = {
-           gaps_in = 2;
-           gaps_out = 4;
+          gaps_in = 1;
+          gaps_out = 1;
+          border_size = 1;
+          col = {
+            active_border = "rgba(${noHash c.fg}ff)";
+            inactive_border = "rgba(${noHash c.line}ff)";
+          };
         };
 
-        # Transparencia y desenfoque de ventanas
         decoration = {
           rounding = 0;
-          active_opacity = 0.90;
-          inactive_opacity = 0.80;
+          active_opacity = 0.8;
+          inactive_opacity = 0.8;
+          blur.enabled = true;
+          shadow.enabled = false;
+        };
 
-          blur = {
-            enabled = true;
-            size = 5;
-            passes = 3;
-            new_optimizations = true;
-          };
-
-          shadow = {
-            enabled = true;
-            range = 4;
-            render_power = 3;
-            color = "rgba(1a1a1aee)";
-          };
+        # Sin logo ni fondo por defecto de Hyprland (el wallpaper lo pone Noctalia)
+        misc = {
+          force_default_wallpaper = 0;
+          disable_hyprland_logo = true;
+          background_color = "rgb(${noHash c.bg})";
         };
       };
 
@@ -182,11 +254,12 @@
       logo = {
         type = "builtin";
         source = "nixos_old_small";
+        color = { "1" = "white"; "2" = "white"; };
         padding = { right = 1; };
       };
       display = {
         separator = "  ";
-        color = "blue";
+        color = "white";
       };
       modules = [
         "title"
@@ -219,20 +292,122 @@
     enable = true;
 
     font = {
-      name = "Iosevka Nerd Font Mono";
+      name = monoFont;
       size = 12;
     };
 
-    themeFile = "Catppuccin-Mocha";
-
+    # Sin themeFile: los colores salen de la paleta Tayama
     settings = {
-      background_opacity = "0.85";
-      background_blur = 5;
-      dynamic_background_opacity = true;
+      background_opacity = "1.0";
+      dynamic_background_opacity = false;
       enable_audio_bell = false;
       remember_window_size = "no";
+      confirm_os_window_close = 0;
+
+      # Plano y sin adornos
+      hide_window_decorations = "yes";
+      window_padding_width = 8;
+      window_border_width = 0;
+      cursor_shape = "block";
+      cursor_blink_interval = 0;
+      tab_bar_style = "separator";
+      tab_separator = " │ ";
+      tab_bar_edge = "top";
+
+      # Colores
+      foreground = c.fg;
+      background = c.bg;
+      selection_foreground = c.bg;
+      selection_background = c.fg;
+      cursor = c.fg;
+      cursor_text_color = c.bg;
+      url_color = c.fgHi;
+      active_border_color = c.fg;
+      inactive_border_color = c.line;
+      active_tab_foreground = c.bg;
+      active_tab_background = c.fg;
+      inactive_tab_foreground = c.fgDim;
+      inactive_tab_background = c.bgAlt;
+      tab_bar_background = c.bg;
+
+      color0 = c.black;   color8  = c.bBlack;
+      color1 = c.red;     color9  = c.bRed;
+      color2 = c.green;   color10 = c.bGreen;
+      color3 = c.yellow;  color11 = c.bYellow;
+      color4 = c.blue;    color12 = c.bBlue;
+      color5 = c.magenta; color13 = c.bMagenta;
+      color6 = c.cyan;    color14 = c.bCyan;
+      color7 = c.white;   color15 = c.bWhite;
     };
   };
+
+  # ┌──────────────────────────────────────────────────────────┐
+  # │  GTK / QT: oscuro, plano, sin esquinas redondeadas       │
+  # └──────────────────────────────────────────────────────────┘
+  gtk = {
+    enable = true;
+    theme = {
+      name = "Adwaita-dark";
+      package = pkgs.gnome-themes-extra;
+    };
+    font = {
+      name = uiFont;
+      size = 10;
+    };
+
+    # libadwaita (GTK4) ignora el tema por nombre, así que se recolorea con CSS
+    gtk4.extraCss = ''
+      @define-color accent_bg_color ${c.fg};
+      @define-color accent_fg_color ${c.bg};
+      @define-color accent_color ${c.fg};
+      @define-color window_bg_color ${c.bg};
+      @define-color window_fg_color ${c.fg};
+      @define-color view_bg_color ${c.bg};
+      @define-color view_fg_color ${c.fg};
+      @define-color headerbar_bg_color ${c.bg};
+      @define-color headerbar_fg_color ${c.fg};
+      @define-color headerbar_border_color ${c.line};
+      @define-color card_bg_color ${c.bgAlt};
+      @define-color card_fg_color ${c.fg};
+      @define-color popover_bg_color ${c.bgAlt};
+      @define-color popover_fg_color ${c.fg};
+      @define-color sidebar_bg_color ${c.bgAlt};
+      @define-color sidebar_fg_color ${c.fg};
+      @define-color dialog_bg_color ${c.bg};
+      @define-color dialog_fg_color ${c.fg};
+
+      * {
+        border-radius: 0;
+        box-shadow: none;
+        text-shadow: none;
+      }
+      window, .background, headerbar { border-radius: 0; }
+    '';
+
+    gtk3.extraCss = ''
+      @define-color theme_bg_color ${c.bg};
+      @define-color theme_fg_color ${c.fg};
+      @define-color theme_base_color ${c.bg};
+      @define-color theme_text_color ${c.fg};
+      @define-color theme_selected_bg_color ${c.fg};
+      @define-color theme_selected_fg_color ${c.bg};
+      @define-color borders ${c.line};
+
+      * {
+        border-radius: 0;
+        box-shadow: none;
+        text-shadow: none;
+      }
+    '';
+  };
+
+  qt = {
+    enable = true;
+    platformTheme.name = "gtk3";
+    style.name = "adwaita-dark";
+  };
+
+  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
 
   programs.ssh = {
      enable = true;
@@ -253,19 +428,64 @@
     settings = {
       theme = {
         mode = "dark";
-        source = "builtin";
-        builtin = "Catppuccin";
+        source = "custom";
+        custom_palette = "Tayama";
       };
 
+      # Wallpaper
+      wallpaper = {
+        enabled = true;
+        fill_mode = "crop";
+        fill_color = "surface";
+        transition = [ "fade" ];
+        default.path = wallpaper;
+      };
+
+      # Sin esquinas redondeadas en ninguna superficie del shell
+      shell = {
+        corner_radius_scale = 0.0;
+        font_family = uiFont;
+        popup_shadows = false;
+        panel = {
+          transparency_mode = "solid";
+          borders = true;
+          border_color = "outline";
+          border_width = 1.0;
+          shadow = false;
+        };
+      };
+
+      # Barra totalmente pegada al borde superior, de lado a lado, plana
       bar.default = {
         position = "top";
+        thickness = 28;
+        background_opacity = 1.0;
+        compositor_blur = false;
+        shadow = false;
+        border_width = 0.0;
 
-        # Reduce el ancho horizontal de la barra
-        margin_ends = 200;
+        radius = 0;
+        radius_top_left = 0;
+        radius_top_right = 0;
+        radius_bottom_left = 0;
+        radius_bottom_right = 0;
+        concave_edge_corners = false;
+
+        margin_ends = 0;
+        margin_edge = 0;
+        margin_opposite_edge = 0;
+        padding = 10;
+        widget_spacing = 10;
+
+        font_family = uiFont;
+        font_weight = 500;
+
+        # Sin cápsulas/píldoras: texto plano sobre la barra
+        capsule = false;
 
         start = [ "workspaces" ];
         center = [ "clock" "audio_visualizer" ];
-        end = [ "media" "controlCenter" "network" "volume" "battery" ];
+        end = [ "media" "control-center" "network" "volume" "battery" ];
       };
 
       widget.network = {

@@ -54,7 +54,7 @@
   #Nvidia Drivers
     hardware.graphics = {
       enable = true;
-      enable32Bit = true; #Necesario para steam y juegos de 32bit 
+      enable32Bit = true; #Necesario para steam y juegos de 32bit
     };
 
    services.xserver.videoDrivers = [ "nvidia" ];
@@ -67,8 +67,8 @@
 
      prime = {
        offload = {
-         enable = true; 
-         enableOffloadCmd = true; 
+         enable = true;
+         enableOffloadCmd = true;
        };
        intelBusId = "PCI:0:2:0";
        nvidiaBusId = "PCI:1:0:0";
@@ -79,9 +79,9 @@
   programs.steam.enable = true;
   programs.qylock = {
     enable = true;
-    theme = "pixel-rainyroom";
+    theme = "star-rail";
   };
-  
+
   # Apps
   environment.systemPackages = with pkgs; [
     # Paquetes para el greeter
@@ -108,6 +108,12 @@
     ranger      #Navegador de archivos en terminal
     yazi        #Alternativa a ranger
 ];
+
+  # Tipografía del rice (Iosevka con iconos Nerd Font) y soporte para temas GTK vía dconf
+  fonts.packages = with pkgs; [
+    nerd-fonts.iosevka
+  ];
+  programs.dconf.enable = true;
 
   #Artcraft Apps
   programs.craftapps = {
@@ -225,7 +231,7 @@
 
      #cache de noctalia
      substituters = [ "https://noctalia.cachix.org" ];
-     trusted-substituters = [ "https://noctalia.cachix.org" ]; 
+     trusted-substituters = [ "https://noctalia.cachix.org" ];
      trusted-public-keys = [ "noctalia.cachix.org-1:pCOR47nnME05thcxNDtzWp0xNFQsBRglJzxWPp3dkU4=" ];
 
      trusted-users = [ "root" "@wheel" ];
