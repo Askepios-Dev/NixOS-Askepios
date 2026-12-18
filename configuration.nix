@@ -79,7 +79,7 @@
   programs.steam.enable = true;
   programs.qylock = {
     enable = true;
-    theme = "star-rail";
+    theme = "pixel-rainyroom";
   };
   
   # Apps
