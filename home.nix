@@ -281,6 +281,12 @@ in
         "packages"
         "memory"
         "disk"
+        {
+          type = "disk";
+          key = "OS Age";
+          folders = "/";
+          format = "{days} days (installed {create-time:10})";
+        }
       ];
     };
   };
