@@ -24,6 +24,16 @@ let
   };
 
   noHash = s: lib.removePrefix "#" s;
+  wsNames = [ "web" "code" "chat" "game" "design" "6" "7" "8" "9" "10" ];
+
+  workspaceBinds = lib.concatLists (lib.genList (i:
+    let
+      ws  = toString (i + 1);
+      key = toString (lib.mod (i + 1) 10);
+    in [
+      { _args = [ "SUPER + ${key}" (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "${ws}" })'') ]; }
+      { _args = [ "SUPER + SHIFT + ${key}" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "${ws}" })'') ]; }
+    ]) 10);
 
   wallpaper = "/home/askepios/Pictures/Wallpapers/tayama.jpg";
   uiFont    = "Iosevka Nerd Font";
@@ -38,13 +48,10 @@ in
      spotatui
   ];
 
+  xdg.configFile."doom/themes/tayama-theme.el".source = ./emacs/tayama-theme.el;
+
   # ── Archivos que viajan con el flake ──────────────────────────
   # home.file.".local/share/wallpapers/tayama.jpg".source = ./wallpapers/tayama.jpg;
-
-  # Emacs (XDG: ~/.config/emacs). Si ya usas ~/.emacs.d, cambia la ruta.
-  xdg.configFile."emacs/early-init.el".source   = ./emacs/early-init.el;
-  xdg.configFile."emacs/init.el".source         = ./emacs/init.el;
-  xdg.configFile."emacs/tayama-theme.el".source = ./emacs/tayama-theme.el;
 
   # Paleta personalizada para Noctalia
   xdg.configFile."noctalia/palettes/Tayama.json".text = builtins.toJSON {
@@ -79,7 +86,6 @@ in
         };
       };
     };
-  };
 
   # Cursor global para GTK / X11 / Wayland
     home.pointerCursor = {
@@ -91,9 +97,6 @@ in
        x11.enable = true;
     };
 
-    home.sessionVariables = {
-       HYPRCURSOR_THEME = "Bibata-Modern-Ice";
-       HYPRCURSOR_SIZE = "18";
     };
 
   imports = [ inputs.noctalia.homeModules.default ];
@@ -123,6 +126,16 @@ in
         { _args = [ "HYPRCURSOR_THEME" "Bibata-Modern-Ice" ]; }
       ];
 
+      # --- Animations fast ---
+      animation = [
+        { leaf = "global";     enabled = true; speed = 2.5; bezier = "default"; }
+        { leaf = "windows";    enabled = true; speed = 2.5; bezier = "default"; }
+        { leaf = "layers";     enabled = true; speed = 2;   bezier = "default"; }
+        { leaf = "fade";       enabled = true; speed = 2;   bezier = "default"; }
+        { leaf = "border";     enabled = true; speed = 2;   bezier = "default"; }
+        { leaf = "workspaces"; enabled = true; speed = 2.5; bezier = "default"; }
+      ];
+
       # --- Keybinds ---
       bind = [
         { _args = [ "SUPER + RETURN" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("kitty")'') ]; }
@@ -130,13 +143,6 @@ in
         { _args = [ "SUPER + M" (lib.generators.mkLuaInline "hl.dsp.exit()") ]; }
         { _args = [ "SUPER + E" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia")'') ]; }
         { _args = [ "SUPER + F" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("firefox")'') ]; }
-
-        # --- Workspaces ---
-        { _args = [ "SUPER + 1" (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "1" })'') ]; }
-        { _args = [ "SUPER + 2" (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "2" })'') ]; }
-        { _args = [ "SUPER + 3" (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "3" })'') ]; }
-        { _args = [ "SUPER + 4" (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "4" })'') ]; }
-        { _args = [ "SUPER + 5" (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "5" })'') ]; }
 
         # --- Launcher de Noctalia con solo SUPER ---
         { _args = [ "Super_L" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle launcher")'') (lib.generators.mkLuaInline "{ release = true }") ]; }
@@ -174,10 +180,13 @@ in
         # --- Volumen ---
         { _args = [ "F2" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")'') (lib.generators.mkLuaInline "{ repeating = true }") ]; }
         { _args = [ "F3" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+")'') (lib.generators.mkLuaInline "{ repeating = true }") ]; }
+        # --- Brillo ---
+        { _args = [ "F5" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("brightnessctl --min-value=1 set 5%-")'') (lib.generators.mkLuaInline "{ repeating = true }") ]; }
+        { _args = [ "F6" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("brightnessctl set 5%+")'') (lib.generators.mkLuaInline "{ repeating = true }") ]; }
 
         # --- NUEVO: Alternar ventana flotante con SUPER + Space ---
         { _args = [ "SUPER + SPACE" (lib.generators.mkLuaInline "hl.dsp.window.float()") ]; }
-      ];
+      ] ++ workspaceBinds;
 
       # --- Ejecutar Noctalia al iniciar ---
       on = {
@@ -200,6 +209,9 @@ in
         input = {
           kb_layout = "us";
           kb_variant = "dvorak";
+          touchpad = {
+            natural_scroll = true;
+          };
         };
 
         # Ventanas pegadas entre sí y contra la barra, solo una línea fina de borde
@@ -230,13 +242,12 @@ in
       };
 
       # --- Escritorios persistentes ---
-      workspace_rule = [
-        { workspace = "1"; monitor = "eDP-1"; persistent = true; default_name = "web"; }
-        { workspace = "2"; monitor = "eDP-1"; persistent = true; default_name = "code"; }
-        { workspace = "3"; monitor = "eDP-1"; persistent = true; default_name = "chat"; }
-        { workspace = "4"; monitor = "eDP-1"; persistent = true; default_name = "game"; }
-        { workspace = "5"; monitor = "eDP-1"; persistent = true; default_name = "design"; }
-      ];
+      workspace_rule = lib.imap1 (i: name: {
+        workspace = toString i;
+        monitor = "eDP-1";
+        persistent = true;
+        default_name = name;
+      }) wsNames;
     };
   };
 
@@ -446,6 +457,7 @@ in
         corner_radius_scale = 0.0;
         font_family = uiFont;
         popup_shadows = false;
+        animation = { enabled = true; speed = 2.0; };
         panel = {
           transparency_mode = "solid";
           borders = true;
@@ -490,6 +502,14 @@ in
 
       widget.network = {
         show_label = false;
+      };
+
+      widget.workspaces = {
+        display = "id";
+        capsule_radius = 0;
+        focused_color = "primary";
+        occupied_color = "surface_variant";
+        empty_color = "surface";
       };
     };
   };
