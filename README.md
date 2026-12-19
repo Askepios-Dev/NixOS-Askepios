@@ -60,7 +60,7 @@ Los colores ANSI de la terminal son versiones apagadas (rojo `#b5655a`, verde `#
 
 1. Clona el repositorio:
    ```
-   git clone <URL-DEL-REPO> ~/nixos
+   git clone https://github.com/Askepios-Dev/NixOS-Askepios ~/nixos
    cd ~/nixos
    ```
 2. **Regenera el hardware** de tu máquina (no uses el mío):
