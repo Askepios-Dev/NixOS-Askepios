@@ -14,6 +14,15 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 0;
+  boot.consoleLogLevel = 0;
+  boot.kernelParams = [
+    "quiet"
+    "loglevel=3"
+    "systemd.show_status=false"
+    "rd.systemd.show_status=false"
+    "udev.log_level=3"
+    "vt.global_cursor_default=0"
+  ];
 
   fileSystems."/mnt/datos" = {
     device = "/dev/disk/by-label/datos";
