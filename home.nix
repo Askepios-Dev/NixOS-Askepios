@@ -44,8 +44,9 @@ in
   home.homeDirectory = "/home/askepios";
   home.stateVersion = "26.11";
   home.packages = with pkgs; [
-     bibata-cursors
+     phinger-cursors
      spotatui
+     vesktop
   ];
 
   xdg.configFile."doom/themes/tayama-theme.el".source = ./emacs/tayama-theme.el;
@@ -86,18 +87,18 @@ in
         };
       };
     };
+  };
 
   # Cursor global para GTK / X11 / Wayland
     home.pointerCursor = {
        enable = true;
-       name = "Bibata-Modern-Ice";
-       package = pkgs.bibata-cursors;
+       name = "phinger-cursors-dark";
+       package = pkgs.phinger-cursors;
        size = 24;
        gtk.enable = true;
        x11.enable = true;
     };
 
-    };
 
   imports = [ inputs.noctalia.homeModules.default ];
 
@@ -123,7 +124,7 @@ in
       env = [
         { _args = [ "XCURSOR_SIZE" "24" ]; }
         { _args = [ "HYPRCURSOR_SIZE" "24" ]; }
-        { _args = [ "HYPRCURSOR_THEME" "Bibata-Modern-Ice" ]; }
+        { _args = [ "HYPRCURSOR_THEME" "phinger-cursors-dark" ]; }
       ];
 
       # --- Animations fast ---
@@ -197,8 +198,8 @@ in
                 hl.exec_cmd("noctalia")
                 hl.exec_cmd("helium", { workspace = "2 silent" })
                 hl.exec_cmd("spotify", { workspace = "4 silent" })
-                hl.exec_cmd("rym", { workspace = "4 silent" })
-                hl.exec_cmd("htop", { workspace = "5 silent" })
+                hl.exec_cmd("kitty -e htop", { workspace = "5 silent" })
+                hl.exec_cmd("vesktop", { workspace = "6 silent" })
              end
             '')
         ];
