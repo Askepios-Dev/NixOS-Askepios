@@ -81,6 +81,9 @@
      };
    };
 
+
+  programs.luciole.enable = true;
+  services.gvfs.enable = true;
   programs.hyprland.enable = true;
   programs.steam.enable = true;
   programs.qylock = {

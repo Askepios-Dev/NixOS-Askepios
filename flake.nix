@@ -4,6 +4,7 @@
    inputs = {
       nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
       helium.url = "github:oxcl/nix-flake-helium-browser";
+      luciole.url = "github:noctalia-dev/luciole";
 
       # SDDM THEME
       qylock = {
@@ -32,6 +33,9 @@
          system = "x86_64-linux";
 	 specialArgs = { inherit inputs; }; # Pasa los inputs a los modulos
 	 modules = [
+
+        # Luciole
+        inputs.luciole.nixosModules.default
 
         # SDDM Theme
         qylock.nixosModules.default
