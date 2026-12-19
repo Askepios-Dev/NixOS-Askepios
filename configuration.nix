@@ -15,6 +15,12 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 0;
 
+  fileSystems."/mnt/datos" = {
+    device = "/dev/disk/by-label/datos";
+    fsType = "ext4";
+    options = [ "nofail" "x-gvfs-show" ];
+  };
+
   networking.hostName = "nixos"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
