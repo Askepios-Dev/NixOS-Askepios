@@ -126,6 +126,7 @@
     ranger      #Navegador de archivos en terminal
     yazi        #Alternativa a ranger
     qbittorrent #Cliente de torrents
+    unrar       #Extractor de archivos
 ];
 
   # Tipografía del rice (Iosevka con iconos Nerd Font) y soporte para temas GTK vía dconf
