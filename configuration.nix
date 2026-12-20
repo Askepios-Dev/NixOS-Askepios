@@ -127,7 +127,30 @@
     yazi        #Alternativa a ranger
     qbittorrent #Cliente de torrents
     unrar       #Extractor de archivos
+    # --- PAQUETES NECESARIOS PARA LENGUAJES EN EMACS ---
+    gcc
+    gnumake
+    # RUST
+    rustc
+    cargo
+    clippy
+    rustfmt
+    rust-analyzer
+    # PYTHON
+    python3
+    pyright
+    ruff
+    black
+    # NIX
+    nixd
+    nixfmt
 ];
+
+  # Carga automática del entorno de cada proyecto (flakes / nix develop)
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
 
   # Tipografía del rice (Iosevka con iconos Nerd Font) y soporte para temas GTK vía dconf
   fonts.packages = with pkgs; [

@@ -102,6 +102,10 @@ in
 
   imports = [ inputs.noctalia.homeModules.default ];
 
+      home.sessionVariables = {
+        RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+      };
+
   # ┌──────────────────────────────────────────────────────────┐
   # │  CONFIGURACIÓN DE HYPRLAND                               │
   # └──────────────────────────────────────────────────────────┘
@@ -143,7 +147,6 @@ in
         { _args = [ "SUPER + Q" (lib.generators.mkLuaInline "hl.dsp.window.close()") ]; }
         { _args = [ "SUPER + M" (lib.generators.mkLuaInline "hl.dsp.exit()") ]; }
         { _args = [ "SUPER + E" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia")'') ]; }
-        { _args = [ "SUPER + F" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("firefox")'') ]; }
 
         # --- Launcher de Noctalia con solo SUPER ---
         { _args = [ "Super_L" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle launcher")'') (lib.generators.mkLuaInline "{ release = true }") ]; }
@@ -163,10 +166,12 @@ in
         { _args = [ "SUPER + CTRL + down"  (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "d" })'') ]; }
 
         # --- Redimensionar ventana con SUPER + SHIFT + flechas ---
+        { _args = [ "SUPER + F" (lib.generators.mkLuaInline ''hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })'') ]; }
         { _args = [ "SUPER + SHIFT + left"  (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = -50, y = 0, relative = true })'') ]; }
         { _args = [ "SUPER + SHIFT + right" (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = 50, y = 0, relative = true })'') ]; }
         { _args = [ "SUPER + SHIFT + up"    (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = 0, y = -50, relative = true })'') ]; }
         { _args = [ "SUPER + SHIFT + down"  (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = 0, y = 50, relative = true })'') ]; }
+
 
         # --- Mover ventana arrastrando con SUPER + clic izquierdo ---
         { _args = [ "SUPER + mouse:272" (lib.generators.mkLuaInline "hl.dsp.window.drag()") (lib.generators.mkLuaInline "{ mouse = true }") ]; }
