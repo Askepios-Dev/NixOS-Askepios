@@ -1,4 +1,9 @@
-{ pkgs, inputs, lib, ... }:
+{
+  pkgs,
+  inputs,
+  lib,
+  ...
+}:
 
 let
   # ┌──────────────────────────────────────────────────────────┐
@@ -7,46 +12,85 @@ let
   # │  sale de estos mismos colores.                           │
   # └──────────────────────────────────────────────────────────┘
   c = {
-    bg      = "#161614";   # fondo principal (tinta tibia)
-    bgAlt   = "#1e1e1b";   # superficies secundarias
-    bgHi    = "#2a2a26";   # hover / selección
-    line    = "#4a4943";   # bordes y separadores
-    fgDim   = "#8e8b80";   # texto secundario
-    fg      = "#e9e4d4";   # texto principal (crema)
-    fgHi    = "#f5f1e4";   # texto resaltado
-    error   = "#c9695c";
+    bg = "#161614"; # fondo principal (tinta tibia)
+    bgAlt = "#1e1e1b"; # superficies secundarias
+    bgHi = "#2a2a26"; # hover / selección
+    line = "#4a4943"; # bordes y separadores
+    fgDim = "#8e8b80"; # texto secundario
+    fg = "#e9e4d4"; # texto principal (crema)
+    fgHi = "#f5f1e4"; # texto resaltado
+    error = "#c9695c";
 
     # ANSI apagados para que el terminal siga la estética B/N
-    black   = "#161614";  red     = "#b5655a";  green   = "#8c9a76";  yellow  = "#c4b184";
-    blue    = "#7f929e";  magenta = "#9c8797";  cyan    = "#7f9c98";  white   = "#cfcabb";
-    bBlack  = "#4a4943";  bRed    = "#cf7c70";  bGreen  = "#a3b28b";  bYellow = "#d9c698";
-    bBlue   = "#97abb8";  bMagenta= "#b5a0b0";  bCyan   = "#98b5b0";  bWhite  = "#f5f1e4";
+    black = "#161614";
+    red = "#b5655a";
+    green = "#8c9a76";
+    yellow = "#c4b184";
+    blue = "#7f929e";
+    magenta = "#9c8797";
+    cyan = "#7f9c98";
+    white = "#cfcabb";
+    bBlack = "#4a4943";
+    bRed = "#cf7c70";
+    bGreen = "#a3b28b";
+    bYellow = "#d9c698";
+    bBlue = "#97abb8";
+    bMagenta = "#b5a0b0";
+    bCyan = "#98b5b0";
+    bWhite = "#f5f1e4";
   };
 
   noHash = s: lib.removePrefix "#" s;
-  wsNames = [ "web" "code" "chat" "game" "design" "6" "7" "8" "9" "10" ];
+  wsNames = [
+    "web"
+    "code"
+    "chat"
+    "game"
+    "design"
+    "6"
+    "7"
+    "8"
+    "9"
+    "10"
+  ];
 
-  workspaceBinds = lib.concatLists (lib.genList (i:
-    let
-      ws  = toString (i + 1);
-      key = toString (lib.mod (i + 1) 10);
-    in [
-      { _args = [ "SUPER + ${key}" (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "${ws}" })'') ]; }
-      { _args = [ "SUPER + SHIFT + ${key}" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "${ws}" })'') ]; }
-    ]) 10);
+  workspaceBinds = lib.concatLists (
+    lib.genList (
+      i:
+      let
+        ws = toString (i + 1);
+        key = toString (lib.mod (i + 1) 10);
+      in
+      [
+        {
+          _args = [
+            "SUPER + ${key}"
+            (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "${ws}" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + ${key}"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "${ws}" })'')
+          ];
+        }
+      ]
+    ) 10
+  );
 
   wallpaper = "/home/askepios/Pictures/Wallpapers/tayama.jpg";
-  uiFont    = "Iosevka Nerd Font";
-  monoFont  = "Iosevka Nerd Font Mono";
+  uiFont = "Iosevka Nerd Font";
+  monoFont = "Iosevka Nerd Font Mono";
 in
 {
   home.username = "askepios";
   home.homeDirectory = "/home/askepios";
   home.stateVersion = "26.11";
   home.packages = with pkgs; [
-     phinger-cursors
-     spotatui
-     vesktop
+    phinger-cursors
+    spotatui
+    vesktop
+    obs-studio
   ];
 
   xdg.configFile."doom/themes/tayama-theme.el".source = ./emacs/tayama-theme.el;
@@ -57,54 +101,70 @@ in
   # Paleta personalizada para Noctalia
   xdg.configFile."noctalia/palettes/Tayama.json".text = builtins.toJSON {
     dark = {
-      mPrimary          = c.fg;
-      mOnPrimary        = c.bg;
-      mSecondary        = c.white;
-      mOnSecondary      = c.bg;
-      mTertiary         = c.fgDim;
-      mOnTertiary       = c.bg;
-      mError            = c.error;
-      mOnError          = c.bg;
-      mSurface          = c.bg;
-      mOnSurface        = c.fg;
-      mSurfaceVariant   = c.bgAlt;
+      mPrimary = c.fg;
+      mOnPrimary = c.bg;
+      mSecondary = c.white;
+      mOnSecondary = c.bg;
+      mTertiary = c.fgDim;
+      mOnTertiary = c.bg;
+      mError = c.error;
+      mOnError = c.bg;
+      mSurface = c.bg;
+      mOnSurface = c.fg;
+      mSurfaceVariant = c.bgAlt;
       mOnSurfaceVariant = c.fgDim;
-      mOutline          = c.line;
-      mShadow           = "#000000";
-      mHover            = c.bgHi;
-      mOnHover          = c.fgHi;
+      mOutline = c.line;
+      mShadow = "#000000";
+      mHover = c.bgHi;
+      mOnHover = c.fgHi;
       terminal = {
-        background  = c.bg;
-        foreground  = c.fg;
-        cursor      = c.fg;
-        cursorText  = c.bg;
+        background = c.bg;
+        foreground = c.fg;
+        cursor = c.fg;
+        cursorText = c.bg;
         selectionBg = c.fg;
         selectionFg = c.bg;
-        normal = { inherit (c) black red green yellow blue magenta cyan white; };
+        normal = {
+          inherit (c)
+            black
+            red
+            green
+            yellow
+            blue
+            magenta
+            cyan
+            white
+            ;
+        };
         bright = {
-          black = c.bBlack; red = c.bRed; green = c.bGreen; yellow = c.bYellow;
-          blue = c.bBlue; magenta = c.bMagenta; cyan = c.bCyan; white = c.bWhite;
+          black = c.bBlack;
+          red = c.bRed;
+          green = c.bGreen;
+          yellow = c.bYellow;
+          blue = c.bBlue;
+          magenta = c.bMagenta;
+          cyan = c.bCyan;
+          white = c.bWhite;
         };
       };
     };
   };
 
   # Cursor global para GTK / X11 / Wayland
-    home.pointerCursor = {
-       enable = true;
-       name = "phinger-cursors-dark";
-       package = pkgs.phinger-cursors;
-       size = 24;
-       gtk.enable = true;
-       x11.enable = true;
-    };
-
+  home.pointerCursor = {
+    enable = true;
+    name = "phinger-cursors-dark";
+    package = pkgs.phinger-cursors;
+    size = 24;
+    gtk.enable = true;
+    x11.enable = true;
+  };
 
   imports = [ inputs.noctalia.homeModules.default ];
 
-      home.sessionVariables = {
-        RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
-      };
+  home.sessionVariables = {
+    RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+  };
 
   # ┌──────────────────────────────────────────────────────────┐
   # │  CONFIGURACIÓN DE HYPRLAND                               │
@@ -126,87 +186,296 @@ in
 
       # --- Variables de entorno ---
       env = [
-        { _args = [ "XCURSOR_SIZE" "24" ]; }
-        { _args = [ "HYPRCURSOR_SIZE" "24" ]; }
-        { _args = [ "HYPRCURSOR_THEME" "phinger-cursors-dark" ]; }
+        {
+          _args = [
+            "XCURSOR_SIZE"
+            "24"
+          ];
+        }
+        {
+          _args = [
+            "HYPRCURSOR_SIZE"
+            "24"
+          ];
+        }
+        {
+          _args = [
+            "HYPRCURSOR_THEME"
+            "phinger-cursors-dark"
+          ];
+        }
       ];
 
       # --- Animations fast ---
       animation = [
-        { leaf = "global";     enabled = true; speed = 2.5; bezier = "default"; }
-        { leaf = "windows";    enabled = true; speed = 2.5; bezier = "default"; }
-        { leaf = "layers";     enabled = true; speed = 2;   bezier = "default"; }
-        { leaf = "fade";       enabled = true; speed = 2;   bezier = "default"; }
-        { leaf = "border";     enabled = true; speed = 2;   bezier = "default"; }
-        { leaf = "workspaces"; enabled = true; speed = 2.5; bezier = "default"; }
+        {
+          leaf = "global";
+          enabled = true;
+          speed = 2.5;
+          bezier = "default";
+        }
+        {
+          leaf = "windows";
+          enabled = true;
+          speed = 2.5;
+          bezier = "default";
+        }
+        {
+          leaf = "layers";
+          enabled = true;
+          speed = 2;
+          bezier = "default";
+        }
+        {
+          leaf = "fade";
+          enabled = true;
+          speed = 2;
+          bezier = "default";
+        }
+        {
+          leaf = "border";
+          enabled = true;
+          speed = 2;
+          bezier = "default";
+        }
+        {
+          leaf = "workspaces";
+          enabled = true;
+          speed = 2.5;
+          bezier = "default";
+        }
       ];
 
       # --- Keybinds ---
       bind = [
-        { _args = [ "SUPER + RETURN" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("kitty")'') ]; }
-        { _args = [ "SUPER + Q" (lib.generators.mkLuaInline "hl.dsp.window.close()") ]; }
-        { _args = [ "SUPER + M" (lib.generators.mkLuaInline "hl.dsp.exit()") ]; }
-        { _args = [ "SUPER + E" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia")'') ]; }
+        {
+          _args = [
+            "SUPER + E"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("emacs")'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + E"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("luciole")'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + RETURN"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("kitty")'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + Q"
+            (lib.generators.mkLuaInline "hl.dsp.window.close()")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + M"
+            (lib.generators.mkLuaInline "hl.dsp.exit()")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + E"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia")'')
+          ];
+        }
 
         # --- Launcher de Noctalia con solo SUPER ---
-        { _args = [ "Super_L" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle launcher")'') (lib.generators.mkLuaInline "{ release = true }") ]; }
-        { _args = [ "SUPER + ESCAPE" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle session")'') ]; }
+        {
+          _args = [
+            "Super_L"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle launcher")'')
+            (lib.generators.mkLuaInline "{ release = true }")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + ESCAPE"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle session")'')
+          ];
+        }
 
         # --- Mover ventanas ---
-        { _args = [ "SUPER + SHIFT + 1" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "1" })'') ]; }
-        { _args = [ "SUPER + SHIFT + 2" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "2" })'') ]; }
-        { _args = [ "SUPER + SHIFT + 3" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "3" })'') ]; }
-        { _args = [ "SUPER + SHIFT + 4" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "4" })'') ]; }
-        { _args = [ "SUPER + SHIFT + 5" (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "5" })'') ]; }
+        {
+          _args = [
+            "SUPER + SHIFT + 1"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "1" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + 2"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "2" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + 3"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "3" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + 4"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "4" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + 5"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "5" })'')
+          ];
+        }
 
         # --- Mover ventana con SUPER + CTRL + flechas ---
-        { _args = [ "SUPER + CTRL + left"  (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "l" })'') ]; }
-        { _args = [ "SUPER + CTRL + right" (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "r" })'') ]; }
-        { _args = [ "SUPER + CTRL + up"    (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "u" })'') ]; }
-        { _args = [ "SUPER + CTRL + down"  (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "d" })'') ]; }
+        {
+          _args = [
+            "SUPER + CTRL + left"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "l" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + CTRL + right"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "r" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + CTRL + up"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "u" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + CTRL + down"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ direction = "d" })'')
+          ];
+        }
 
         # --- Redimensionar ventana con SUPER + SHIFT + flechas ---
-        { _args = [ "SUPER + F" (lib.generators.mkLuaInline ''hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })'') ]; }
-        { _args = [ "SUPER + SHIFT + left"  (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = -50, y = 0, relative = true })'') ]; }
-        { _args = [ "SUPER + SHIFT + right" (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = 50, y = 0, relative = true })'') ]; }
-        { _args = [ "SUPER + SHIFT + up"    (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = 0, y = -50, relative = true })'') ]; }
-        { _args = [ "SUPER + SHIFT + down"  (lib.generators.mkLuaInline ''hl.dsp.window.resize({ x = 0, y = 50, relative = true })'') ]; }
-
+        {
+          _args = [
+            "SUPER + F"
+            (lib.generators.mkLuaInline ''hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + left"
+            (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = -50, y = 0, relative = true })")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + right"
+            (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = 50, y = 0, relative = true })")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + up"
+            (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = 0, y = -50, relative = true })")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + down"
+            (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = 0, y = 50, relative = true })")
+          ];
+        }
 
         # --- Mover ventana arrastrando con SUPER + clic izquierdo ---
-        { _args = [ "SUPER + mouse:272" (lib.generators.mkLuaInline "hl.dsp.window.drag()") (lib.generators.mkLuaInline "{ mouse = true }") ]; }
+        {
+          _args = [
+            "SUPER + mouse:272"
+            (lib.generators.mkLuaInline "hl.dsp.window.drag()")
+            (lib.generators.mkLuaInline "{ mouse = true }")
+          ];
+        }
 
         # --- Redimensionar ventana arrastrando con SUPER + clic derecho ---
-        { _args = [ "SUPER + mouse:273" (lib.generators.mkLuaInline "hl.dsp.window.resize()") (lib.generators.mkLuaInline "{ mouse = true }") ]; }
+        {
+          _args = [
+            "SUPER + mouse:273"
+            (lib.generators.mkLuaInline "hl.dsp.window.resize()")
+            (lib.generators.mkLuaInline "{ mouse = true }")
+          ];
+        }
 
         # --- Capturas ---
-        { _args = [ "Print" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg screenshot-region")'') ]; }
-        { _args = [ "SUPER + Print" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen")'') ]; }
+        {
+          _args = [
+            "Print"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg screenshot-region")'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + Print"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen")'')
+          ];
+        }
 
         # --- Volumen ---
-        { _args = [ "F2" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")'') (lib.generators.mkLuaInline "{ repeating = true }") ]; }
-        { _args = [ "F3" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+")'') (lib.generators.mkLuaInline "{ repeating = true }") ]; }
+        {
+          _args = [
+            "F2"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")'')
+            (lib.generators.mkLuaInline "{ repeating = true }")
+          ];
+        }
+        {
+          _args = [
+            "F3"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+")'')
+            (lib.generators.mkLuaInline "{ repeating = true }")
+          ];
+        }
         # --- Brillo ---
-        { _args = [ "F5" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("brightnessctl --min-value=1 set 5%-")'') (lib.generators.mkLuaInline "{ repeating = true }") ]; }
-        { _args = [ "F6" (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("brightnessctl set 5%+")'') (lib.generators.mkLuaInline "{ repeating = true }") ]; }
+        {
+          _args = [
+            "F5"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("brightnessctl --min-value=1 set 5%-")'')
+            (lib.generators.mkLuaInline "{ repeating = true }")
+          ];
+        }
+        {
+          _args = [
+            "F6"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("brightnessctl set 5%+")'')
+            (lib.generators.mkLuaInline "{ repeating = true }")
+          ];
+        }
 
         # --- NUEVO: Alternar ventana flotante con SUPER + Space ---
-        { _args = [ "SUPER + SPACE" (lib.generators.mkLuaInline "hl.dsp.window.float()") ]; }
-      ] ++ workspaceBinds;
+        {
+          _args = [
+            "SUPER + SPACE"
+            (lib.generators.mkLuaInline "hl.dsp.window.float()")
+          ];
+        }
+      ]
+      ++ workspaceBinds;
 
       # --- Ejecutar Noctalia al iniciar ---
       on = {
         _args = [
           "hyprland.start"
           (lib.generators.mkLuaInline ''
-             function()
-                hl.exec_cmd("noctalia")
-                hl.exec_cmd("helium", { workspace = "2 silent" })
-                hl.exec_cmd("spotify", { workspace = "4 silent" })
-                hl.exec_cmd("kitty -e htop", { workspace = "5 silent" })
-                hl.exec_cmd("vesktop", { workspace = "6 silent" })
-             end
-            '')
+            function()
+               hl.exec_cmd("noctalia")
+               hl.exec_cmd("helium", { workspace = "2 silent" })
+               hl.exec_cmd("spotify", { workspace = "4 silent" })
+               hl.exec_cmd("kitty -e htop", { workspace = "5 silent" })
+               hl.exec_cmd("vesktop", { workspace = "6 silent" })
+            end
+          '')
         ];
       };
 
@@ -258,8 +527,8 @@ in
   };
 
   home.shellAliases = {
-     rebuild = "sudo nixos-rebuild switch --flake ~/nixos#nixos";
-     clean = "sudo nix-collect-garbage -d";
+    rebuild = "sudo nixos-rebuild switch --flake ~/nixos#nixos";
+    clean = "sudo nix-collect-garbage -d";
   };
 
   # ┌──────────────────────────────────────────────────────────┐
@@ -271,8 +540,13 @@ in
       logo = {
         type = "builtin";
         source = "nixos_old_small";
-        color = { "1" = "white"; "2" = "white"; };
-        padding = { right = 1; };
+        color = {
+          "1" = "white";
+          "2" = "white";
+        };
+        padding = {
+          right = 1;
+        };
       };
       display = {
         separator = "  ";
@@ -353,14 +627,22 @@ in
       inactive_tab_background = c.bgAlt;
       tab_bar_background = c.bg;
 
-      color0 = c.black;   color8  = c.bBlack;
-      color1 = c.red;     color9  = c.bRed;
-      color2 = c.green;   color10 = c.bGreen;
-      color3 = c.yellow;  color11 = c.bYellow;
-      color4 = c.blue;    color12 = c.bBlue;
-      color5 = c.magenta; color13 = c.bMagenta;
-      color6 = c.cyan;    color14 = c.bCyan;
-      color7 = c.white;   color15 = c.bWhite;
+      color0 = c.black;
+      color8 = c.bBlack;
+      color1 = c.red;
+      color9 = c.bRed;
+      color2 = c.green;
+      color10 = c.bGreen;
+      color3 = c.yellow;
+      color11 = c.bYellow;
+      color4 = c.blue;
+      color12 = c.bBlue;
+      color5 = c.magenta;
+      color13 = c.bMagenta;
+      color6 = c.cyan;
+      color14 = c.bCyan;
+      color7 = c.white;
+      color15 = c.bWhite;
     };
   };
 
@@ -433,14 +715,14 @@ in
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
 
   programs.ssh = {
-     enable = true;
-     settings = {
-        "github.com" = {
+    enable = true;
+    settings = {
+      "github.com" = {
         User = "git";
         IdentityFile = "~/.ssh/id_ed25519";
         IdentitiesOnly = true;
-        };
-     };
+      };
+    };
   };
 
   # ┌──────────────────────────────────────────────────────────┐
@@ -469,7 +751,10 @@ in
         corner_radius_scale = 0.0;
         font_family = uiFont;
         popup_shadows = false;
-        animation = { enabled = true; speed = 2.0; };
+        animation = {
+          enabled = true;
+          speed = 2.0;
+        };
         panel = {
           transparency_mode = "solid";
           borders = true;
@@ -508,8 +793,17 @@ in
         capsule = false;
 
         start = [ "workspaces" ];
-        center = [ "clock" "audio_visualizer" ];
-        end = [ "media" "control-center" "network" "volume" "battery" ];
+        center = [
+          "clock"
+          "audio_visualizer"
+        ];
+        end = [
+          "media"
+          "control-center"
+          "network"
+          "volume"
+          "battery"
+        ];
       };
 
       widget.network = {
