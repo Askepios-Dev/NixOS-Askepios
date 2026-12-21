@@ -5,10 +5,10 @@
 { config, pkgs, ... }:
 
 {
-  imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
-    ];
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+  ];
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
@@ -27,7 +27,10 @@
   fileSystems."/mnt/datos" = {
     device = "/dev/disk/by-label/datos";
     fsType = "ext4";
-    options = [ "nofail" "x-gvfs-show" ];
+    options = [
+      "nofail"
+      "x-gvfs-show"
+    ];
   };
 
   networking.hostName = "nixos"; # Define your hostname.
@@ -67,29 +70,28 @@
   };
 
   #Nvidia Drivers
-    hardware.graphics = {
-      enable = true;
-      enable32Bit = true; #Necesario para steam y juegos de 32bit
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true; # Necesario para steam y juegos de 32bit
+  };
+
+  services.xserver.videoDrivers = [ "nvidia" ];
+
+  hardware.nvidia = {
+    modesetting.enable = true; # Obligatorio para hyprland
+    open = true; # Nvidia open
+    nvidiaSettings = true;
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
+
+    prime = {
+      offload = {
+        enable = true;
+        enableOffloadCmd = true;
+      };
+      intelBusId = "PCI:0:2:0";
+      nvidiaBusId = "PCI:1:0:0";
     };
-
-   services.xserver.videoDrivers = [ "nvidia" ];
-
-   hardware.nvidia = {
-     modesetting.enable = true; #Obligatorio para hyprland
-     open = true; #Nvidia open
-     nvidiaSettings = true;
-     package = config.boot.kernelPackages.nvidiaPackages.stable;
-
-     prime = {
-       offload = {
-         enable = true;
-         enableOffloadCmd = true;
-       };
-       intelBusId = "PCI:0:2:0";
-       nvidiaBusId = "PCI:1:0:0";
-     };
-   };
-
+  };
 
   programs.luciole.enable = true;
   services.gvfs.enable = true;
@@ -110,23 +112,23 @@
     gst_all_1.gst-plugins-bad
     gst_all_1.gst-plugins-ugly
     # ------------------------
-    git         #Gestor de actualizaciones
-    ripgrep     #Buscador de extenciones
-    fd          #Buscador de archivos
-    fastfetch	#Larp
-    neovim	    #Editor de codigo
-    foot 	    #Terminal
-    cava	    #Visualizador de audio
-    htop	    #Monitoreo de sistema
+    git # Gestor de actualizaciones
+    ripgrep # Buscador de extenciones
+    fd # Buscador de archivos
+    fastfetch # Larp
+    neovim # Editor de codigo
+    foot # Terminal
+    cava # Visualizador de audio
+    htop # Monitoreo de sistema
     pciutils
-    emacs       #Editor de codigo, notas, agenda
-    kitty       #terminal
-    spotify     #Musica
-    iosevka     #Font
-    ranger      #Navegador de archivos en terminal
-    yazi        #Alternativa a ranger
-    qbittorrent #Cliente de torrents
-    unrar       #Extractor de archivos
+    emacs # Editor de codigo, notas, agenda
+    kitty # terminal
+    spotify # Musica
+    iosevka # Font
+    ranger # Navegador de archivos en terminal
+    yazi # Alternativa a ranger
+    qbittorrent # Cliente de torrents
+    unrar # Extractor de archivos
     # --- PAQUETES NECESARIOS PARA LENGUAJES EN EMACS ---
     gcc
     gnumake
@@ -144,7 +146,9 @@
     # NIX
     nixd
     nixfmt
-];
+    #------------
+    brightnessctl
+  ];
 
   # Carga automática del entorno de cada proyecto (flakes / nix develop)
   programs.direnv = {
@@ -160,9 +164,9 @@
 
   #Artcraft Apps
   programs.craftapps = {
-     enable = true;
-     apps.photocraft.enable = true;
-     apps.wordcraft.enable = true;
+    enable = true;
+    apps.photocraft.enable = true;
+    apps.wordcraft.enable = true;
   };
 
   # Enable the X11 windowing system.
@@ -208,10 +212,13 @@
   users.users."askepios" = {
     isNormalUser = true;
     description = "Askepios";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+    ];
     packages = with pkgs; [
       kdePackages.kate
-    #  thunderbird
+      #  thunderbird
     ];
   };
 
@@ -270,14 +277,20 @@
   #
   # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
   nix.settings = {
-     experimental-features = [ "nix-command" "flakes" ];
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
 
-     #cache de noctalia
-     substituters = [ "https://noctalia.cachix.org" ];
-     trusted-substituters = [ "https://noctalia.cachix.org" ];
-     trusted-public-keys = [ "noctalia.cachix.org-1:pCOR47nnME05thcxNDtzWp0xNFQsBRglJzxWPp3dkU4=" ];
+    #cache de noctalia
+    substituters = [ "https://noctalia.cachix.org" ];
+    trusted-substituters = [ "https://noctalia.cachix.org" ];
+    trusted-public-keys = [ "noctalia.cachix.org-1:pCOR47nnME05thcxNDtzWp0xNFQsBRglJzxWPp3dkU4=" ];
 
-     trusted-users = [ "root" "@wheel" ];
+    trusted-users = [
+      "root"
+      "@wheel"
+    ];
   };
   system.stateVersion = "26.11"; # Did you read the comment?
 
