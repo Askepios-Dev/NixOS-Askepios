@@ -91,9 +91,13 @@ in
     spotatui
     vesktop
     obs-studio
+    quickshell
+    curl
+    xdg-utils
   ];
 
   xdg.configFile."doom/themes/tayama-theme.el".source = ./emacs/tayama-theme.el;
+  xdg.configFile."quickshell/sidebar".source = ./quickshell/sidebar;
 
   # ── Archivos que viajan con el flake ──────────────────────────
   # home.file.".local/share/wallpapers/tayama.jpg".source = ./wallpapers/tayama.jpg;
@@ -248,6 +252,120 @@ in
 
       # --- Keybinds ---
       bind = [
+        # Foco con flechas
+        {
+          _args = [
+            "SUPER + left"
+            (lib.generators.mkLuaInline ''hl.dsp.focus({ direction = "left" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + right"
+            (lib.generators.mkLuaInline ''hl.dsp.focus({ direction = "right" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + up"
+            (lib.generators.mkLuaInline ''hl.dsp.focus({ direction = "up" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + down"
+            (lib.generators.mkLuaInline ''hl.dsp.focus({ direction = "down" })'')
+          ];
+        }
+
+        # Ventanas
+        {
+          _args = [
+            "SUPER + SHIFT + Q"
+            (lib.generators.mkLuaInline "hl.dsp.window.kill()")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + CTRL + SPACE"
+            (lib.generators.mkLuaInline "hl.dsp.window.pin()")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + CTRL + Return"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("[float] kitty")'')
+          ];
+        }
+
+        # Escritorios
+        {
+          _args = [
+            "SUPER + TAB"
+            (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "prev" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + mouse_down"
+            (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "e+1" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + mouse_up"
+            (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "e-1" })'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + S"
+            (lib.generators.mkLuaInline "hl.dsp.workspace.toggle_special()")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + CTRL + S"
+            (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "special" })'')
+          ];
+        }
+
+        # Teclas Fn
+        {
+          _args = [
+            "XF86AudioRaiseVolume"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+")'')
+            (lib.generators.mkLuaInline "{ locked = true, repeating = true }")
+          ];
+        }
+        {
+          _args = [
+            "XF86AudioLowerVolume"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")'')
+            (lib.generators.mkLuaInline "{ locked = true, repeating = true }")
+          ];
+        }
+        {
+          _args = [
+            "XF86AudioMute"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")'')
+            (lib.generators.mkLuaInline "{ locked = true }")
+          ];
+        }
+        {
+          _args = [
+            "XF86MonBrightnessUp"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("brightnessctl set 5%+")'')
+            (lib.generators.mkLuaInline "{ locked = true, repeating = true }")
+          ];
+        }
+        {
+          _args = [
+            "XF86MonBrightnessDown"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("brightnessctl --min-value=1 set 5%-")'')
+            (lib.generators.mkLuaInline "{ locked = true, repeating = true }")
+          ];
+        }
         {
           _args = [
             "SUPER + E"
@@ -422,34 +540,11 @@ in
           ];
         }
 
-        # --- Volumen ---
+        # --- Barra lateral
         {
           _args = [
-            "F2"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")'')
-            (lib.generators.mkLuaInline "{ repeating = true }")
-          ];
-        }
-        {
-          _args = [
-            "F3"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+")'')
-            (lib.generators.mkLuaInline "{ repeating = true }")
-          ];
-        }
-        # --- Brillo ---
-        {
-          _args = [
-            "F5"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("brightnessctl --min-value=1 set 5%-")'')
-            (lib.generators.mkLuaInline "{ repeating = true }")
-          ];
-        }
-        {
-          _args = [
-            "F6"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("brightnessctl set 5%+")'')
-            (lib.generators.mkLuaInline "{ repeating = true }")
+            "SUPER + R"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("qs -c sidebar ipc call sidebar toggle")'')
           ];
         }
 
@@ -469,6 +564,7 @@ in
           "hyprland.start"
           (lib.generators.mkLuaInline ''
             function()
+               hl.exec_cmd("qs -c sidebar")
                hl.exec_cmd("noctalia")
                hl.exec_cmd("helium", { workspace = "2 silent" })
                hl.exec_cmd("spotify", { workspace = "4 silent" })
@@ -481,6 +577,10 @@ in
 
       # --- Teclado Dvorak + estilo plano, sin redondeo ni transparencia ---
       config = {
+        binds = {
+          workspace_back_and_forth = true;
+          allow_workspace_cycles = true;
+        };
         input = {
           kb_layout = "us";
           kb_variant = "dvorak";
@@ -529,6 +629,7 @@ in
   home.shellAliases = {
     rebuild = "sudo nixos-rebuild switch --flake ~/nixos#nixos";
     clean = "sudo nix-collect-garbage -d";
+    update = "nix flake update --flake ~/nixos && sudo nixos-rebuild switch --flake ~/nixos#nixos";
   };
 
   # ┌──────────────────────────────────────────────────────────┐
