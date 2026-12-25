@@ -51,15 +51,6 @@ Rectangle {
         spacing: 10
 
         Text {
-            text: root.player ? "REPRODUCIENDO  ·  " + String(root.player.identity).toUpperCase() : "REPRODUCTOR"
-            color: root.pal.fgDim
-            font.family: root.pal.fontFamily
-            font.pixelSize: 13
-            font.bold: true
-            font.letterSpacing: 2
-        }
-
-        Text {
             visible: root.player === null
             text: "Nada en reproducción"
             color: root.pal.fg

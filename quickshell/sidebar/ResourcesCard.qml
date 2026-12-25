@@ -55,6 +55,11 @@ Rectangle {
         tick = 0
     }
 
+    // Altura extra que reparte el panel (se vuelve espacio entre barras)
+    property real extra: 0
+    readonly property int meterCount: temp >= 0 ? 4 : 3
+    readonly property real baseHeight: 24 + meterCount * 38 + (meterCount - 1) * 12
+
     implicitHeight: col.implicitHeight + 24
     radius: 0
     color: pal.bgAlt
@@ -122,16 +127,7 @@ Rectangle {
         x: 12
         y: 12
         width: parent.width - 24
-        spacing: 12
-
-        Text {
-            text: "RECURSOS"
-            color: root.pal.fgDim
-            font.family: root.pal.fontFamily
-            font.pixelSize: 13
-            font.bold: true
-            font.letterSpacing: 2
-        }
+        spacing: 12 + root.extra / Math.max(1, root.meterCount - 1)
 
         Meter {
             pal: root.pal

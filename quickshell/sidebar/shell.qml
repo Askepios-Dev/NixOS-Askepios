@@ -114,18 +114,6 @@ ShellRoot {
                 anchors.right: parent.right
                 height: 38
 
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "PANEL"
-                    color: theme.fgDim
-                    font.family: theme.fontFamily
-                    font.pixelSize: 13
-                    font.bold: true
-                    font.letterSpacing: 2
-                }
-
                 Row {
                     anchors.right: parent.right
                     anchors.rightMargin: 8
@@ -212,12 +200,13 @@ ShellRoot {
 
                     // Altura que sobra cuando las tarjetas no llenan el panel
                     readonly property real spare: Math.max(0, height
-                        - (images.baseHeight + media.implicitHeight
-                           + cal.implicitHeight + res.implicitHeight)
+                        - (images.implicitHeight + media.implicitHeight
+                           + cal.baseHeight + res.baseHeight)
                         - 3 * shell.gap - 2)
-                    // La imagen se estira primero; si ya no puede, el resto va entre tarjetas
-                    readonly property real imageExtra: Math.min(spare, images.maxExtra)
-                    readonly property real leftover: spare - imageExtra
+                    // Se reparte entre el calendario y los recursos; lo demás, entre tarjetas
+                    readonly property real calExtra: Math.min(spare * 0.55, 120)
+                    readonly property real resExtra: Math.min(spare * 0.45, 120)
+                    readonly property real leftover: Math.max(0, spare - calExtra - resExtra)
 
                     Column {
                         id: col
@@ -229,7 +218,7 @@ ShellRoot {
                             width: col.width
                             pal: theme
                             active: shell.open
-                            extra: flick.imageExtra
+                            maxHeight: flick.height * 0.8
                         }
                         MediaCard {
                             id: media
@@ -242,12 +231,14 @@ ShellRoot {
                             width: col.width
                             pal: theme
                             active: shell.open
+                            extra: flick.calExtra
                         }
                         ResourcesCard {
                             id: res
                             width: col.width
                             pal: theme
                             active: shell.open
+                            extra: flick.resExtra
                         }
                     }
                 }

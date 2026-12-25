@@ -24,20 +24,42 @@ Rectangle {
     property string pendingId: ""
     property string pendingArtist: ""
 
-    // Espacio extra que el panel le regala a la imagen para llenar la altura
-    property real extra: 0
+    // La altura sale de la proporción de la imagen (no se recorta nada)
+    property real maxHeight: 100000
+    property real lastRatio: 1.2
 
-    readonly property real inputH: 36
-    readonly property real imgBase: Math.round((width - 24) * 1.0)
-    readonly property real maxExtra: Math.round((width - 24) * 0.9)
-    // Altura sin el extra (se calcula aparte para no crear bucles)
-    readonly property real baseHeight: 24 + titleText.implicitHeight + imgBase + 18 + inputH + 3 * 10
+    // El cuadro de Danbooru aparece solo al pasar el cursor
+    readonly property bool wantOverlay: hover.hovered || ovMouse.containsMouse || input.activeFocus
+                                        || busy || status !== "" || imagePath === ""
+    property bool overlayShown: false
+    onWantOverlayChanged: {
+        if (wantOverlay) {
+            hideTimer.stop()
+            overlayShown = true
+        } else {
+            hideTimer.restart()
+        }
+    }
 
-    implicitHeight: col.implicitHeight + 24
+    onStatusChanged: if (status !== "" && !busy) statusTimer.restart()
+
+    implicitHeight: Math.min(maxHeight, Math.max(120, Math.round(width * lastRatio)))
     radius: 0
     color: pal.bgAlt
     border.color: pal.line
     border.width: 1
+
+    Timer {
+        id: hideTimer
+        interval: 350
+        onTriggered: root.overlayShown = false
+    }
+
+    Timer {
+        id: statusTimer
+        interval: 5000
+        onTriggered: if (!root.busy) root.status = ""
+    }
 
     // ---------- lógica ----------
 
@@ -156,133 +178,155 @@ Rectangle {
         }
     }
 
-    Component.onCompleted: readProc.running = true
-
     // ---------- interfaz ----------
 
-    Column {
-        id: col
-        x: 12
-        y: 12
-        width: parent.width - 24
-        spacing: 10
+    Item {
+        id: area
+        anchors.fill: parent
+        clip: true
+
+        HoverHandler {
+            id: hover
+        }
+
+        Image {
+            id: img
+            anchors.fill: parent
+            anchors.margins: 1
+            source: root.imagePath !== "" ? "file://" + root.imagePath : ""
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+            smooth: true
+            mipmap: true
+            sourceSize.width: 1100
+            onStatusChanged: {
+                if (status === Image.Ready && implicitWidth > 0)
+                    root.lastRatio = implicitHeight / implicitWidth
+            }
+        }
 
         Text {
-            id: titleText
-            text: "IMAGEN"
+            anchors.centerIn: parent
+            width: parent.width - 40
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            visible: img.status !== Image.Ready
+            text: root.imagePath === ""
+                  ? "Sin imagen todavía"
+                  : (img.status === Image.Loading ? "Cargando…" : "No se pudo leer la imagen guardada")
             color: root.pal.fgDim
-            font.family: root.pal.fontFamily
-            font.pixelSize: 13
-            font.bold: true
-            font.letterSpacing: 2
-        }
-
-        Rectangle {
-            id: imgArea
-            width: parent.width
-            height: root.imgBase + Math.max(0, root.extra)
-            radius: 0
-            color: root.pal.bg
-            border.color: root.pal.line
-            border.width: 1
-            clip: true
-
-            Image {
-                id: img
-                anchors.fill: parent
-                anchors.margins: 1
-                source: root.imagePath !== "" ? "file://" + root.imagePath : ""
-                fillMode: Image.PreserveAspectCrop
-                verticalAlignment: Image.AlignTop
-                asynchronous: true
-                smooth: true
-                mipmap: true
-                sourceSize.width: 900
-            }
-
-            Text {
-                anchors.centerIn: parent
-                width: parent.width - 40
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                visible: img.status !== Image.Ready
-                text: root.imagePath === ""
-                      ? "Sin imagen todavía.\nEscribe un ID de Danbooru abajo."
-                      : (img.status === Image.Loading ? "Cargando…" : "No se pudo leer la imagen guardada.")
-                color: root.pal.fgDim
-                font.family: root.pal.fontFamily
-                font.pixelSize: 14
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                enabled: root.postId !== ""
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Quickshell.execDetached(["xdg-open", "https://danbooru.donmai.us/posts/" + root.postId])
-            }
-        }
-
-        Text {
-            width: parent.width
-            height: 18
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
-            text: root.status !== ""
-                  ? root.status
-                  : (root.postId !== "" ? "#" + root.postId + (root.artist !== "" ? "  ·  " + root.artist : "") : "")
-            color: root.status !== "" && !root.busy ? root.pal.error : root.pal.fg
             font.family: root.pal.fontFamily
             font.pixelSize: 14
         }
 
-        Row {
-            width: parent.width
-            height: root.inputH
-            spacing: 8
+        // Clic en la imagen: abre el post en el navegador
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.postId !== ""
+            cursorShape: Qt.PointingHandCursor
+            onClicked: Quickshell.execDetached(["xdg-open", "https://danbooru.donmai.us/posts/" + root.postId])
+        }
 
-            Rectangle {
-                width: parent.width - goBtn.width - parent.spacing
-                height: parent.height
-                radius: 0
-                color: root.pal.bg
-                border.color: input.activeFocus ? root.pal.fg : root.pal.line
-                border.width: 1
+        // Cuadro de búsqueda: solo visible al pasar el cursor
+        Rectangle {
+            id: overlay
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: ovCol.implicitHeight + 16
+            radius: 0
+            color: Qt.rgba(root.pal.bg.r, root.pal.bg.g, root.pal.bg.b, 0.92)
+            border.color: root.pal.line
+            border.width: 1
+            opacity: root.overlayShown ? 1 : 0
+            visible: opacity > 0
 
-                TextInput {
-                    id: input
-                    anchors.fill: parent
-                    anchors.margins: 8
-                    verticalAlignment: TextInput.AlignVCenter
-                    clip: true
-                    selectByMouse: true
-                    color: root.pal.fg
-                    selectionColor: root.pal.fg
-                    selectedTextColor: root.pal.bg
-                    font.family: root.pal.fontFamily
-                    font.pixelSize: 14
-                    onAccepted: root.loadPost(text)
-                }
+            Behavior on opacity {
+                NumberAnimation { duration: 120 }
+            }
+
+            // Evita que los clics del cuadro lleguen a la imagen
+            MouseArea {
+                id: ovMouse
+                anchors.fill: parent
+                hoverEnabled: true
+            }
+
+            Column {
+                id: ovCol
+                x: 8
+                y: 8
+                width: parent.width - 16
+                spacing: 6
 
                 Text {
-                    anchors.fill: parent
-                    anchors.margins: 8
+                    width: parent.width
+                    height: 18
                     verticalAlignment: Text.AlignVCenter
-                    visible: input.text === ""
-                    text: "ID o enlace de Danbooru"
-                    color: root.pal.fgDim
+                    elide: Text.ElideRight
+                    text: root.status !== ""
+                          ? root.status
+                          : (root.postId !== "" ? "#" + root.postId + (root.artist !== "" ? "  ·  " + root.artist : "") : "")
+                    color: root.status !== "" && !root.busy ? root.pal.error : root.pal.fg
                     font.family: root.pal.fontFamily
                     font.pixelSize: 14
                 }
-            }
 
-            Btn {
-                id: goBtn
-                pal: root.pal
-                height: parent.height
-                label: root.busy ? "…" : "Cargar"
-                enabled: !root.busy
-                onClicked: root.loadPost(input.text)
+                Row {
+                    width: parent.width
+                    height: 36
+                    spacing: 8
+
+                    Rectangle {
+                        width: parent.width - goBtn.width - parent.spacing
+                        height: parent.height
+                        radius: 0
+                        color: root.pal.bg
+                        border.color: input.activeFocus ? root.pal.fg : root.pal.line
+                        border.width: 1
+
+                        TextInput {
+                            id: input
+                            anchors.fill: parent
+                            anchors.margins: 8
+                            verticalAlignment: TextInput.AlignVCenter
+                            clip: true
+                            selectByMouse: true
+                            color: root.pal.fg
+                            selectionColor: root.pal.fg
+                            selectedTextColor: root.pal.bg
+                            font.family: root.pal.fontFamily
+                            font.pixelSize: 14
+                            onAccepted: root.loadPost(text)
+                        }
+
+                        Text {
+                            anchors.fill: parent
+                            anchors.margins: 8
+                            verticalAlignment: Text.AlignVCenter
+                            visible: input.text === ""
+                            text: "ID o enlace de Danbooru"
+                            color: root.pal.fgDim
+                            font.family: root.pal.fontFamily
+                            font.pixelSize: 14
+                        }
+                    }
+
+                    Btn {
+                        id: goBtn
+                        pal: root.pal
+                        height: parent.height
+                        label: root.busy ? "…" : "Cargar"
+                        enabled: !root.busy
+                        onClicked: root.loadPost(input.text)
+                    }
+                }
             }
         }
+    }
+
+    Component.onCompleted: {
+        readProc.running = true
+        overlayShown = wantOverlay
     }
 }

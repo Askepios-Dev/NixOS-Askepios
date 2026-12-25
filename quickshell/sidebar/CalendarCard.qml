@@ -38,6 +38,10 @@ Rectangle {
 
     onActiveChanged: if (active) goToday()
 
+    // Altura extra que reparte el panel para llenar el espacio
+    property real extra: 0
+    readonly property real baseHeight: 24 + 32 + 10 + 24 + rows * 32
+
     implicitHeight: col.implicitHeight + 24
     radius: 0
     color: pal.bgAlt
@@ -50,15 +54,6 @@ Rectangle {
         y: 12
         width: parent.width - 24
         spacing: 10
-
-        Text {
-            text: "CALENDARIO"
-            color: root.pal.fgDim
-            font.family: root.pal.fontFamily
-            font.pixelSize: 13
-            font.bold: true
-            font.letterSpacing: 2
-        }
 
         Item {
             width: parent.width
@@ -131,7 +126,7 @@ Rectangle {
                                                     && root.month === root.todayM && root.year === root.todayY
 
                     width: grid.width / 7
-                    height: 32
+                    height: 32 + root.extra / root.rows
                     radius: 0
                     color: isToday ? root.pal.fg : "transparent"
 
