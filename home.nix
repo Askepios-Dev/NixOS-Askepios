@@ -88,12 +88,14 @@ in
   home.stateVersion = "26.11";
   home.packages = with pkgs; [
     phinger-cursors
-    spotatui
     vesktop
     obs-studio
     quickshell
     curl
     xdg-utils
+    (spotatui.overrideAttrs (oldAttrs: {
+      buildFeatures = (oldAttrs.buildFeatures or [ ]) ++ [ "local-files" ];
+    }))
   ];
 
   xdg.configFile."doom/themes/tayama-theme.el".source = ./emacs/tayama-theme.el;

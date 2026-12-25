@@ -9,7 +9,7 @@ Item {
     property string value: ""
     property real frac: 0
 
-    implicitHeight: 34
+    implicitHeight: 38
 
     Text {
         anchors.left: parent.left
@@ -26,7 +26,7 @@ Item {
         text: root.value
         color: root.pal.fg
         font.family: root.pal.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: 14
     }
 
     Rectangle {
@@ -34,7 +34,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: 6
+        height: 8
         color: root.pal.bg
         border.color: root.pal.line
         border.width: 1

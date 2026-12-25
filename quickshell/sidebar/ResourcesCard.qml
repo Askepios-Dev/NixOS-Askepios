@@ -128,7 +128,8 @@ Rectangle {
             text: "RECURSOS"
             color: root.pal.fgDim
             font.family: root.pal.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: 13
+            font.bold: true
             font.letterSpacing: 2
         }
 

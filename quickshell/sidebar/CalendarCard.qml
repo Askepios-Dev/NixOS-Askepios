@@ -55,18 +55,19 @@ Rectangle {
             text: "CALENDARIO"
             color: root.pal.fgDim
             font.family: root.pal.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: 13
+            font.bold: true
             font.letterSpacing: 2
         }
 
         Item {
             width: parent.width
-            height: 30
+            height: 32
 
             Btn {
                 pal: root.pal
                 anchors.left: parent.left
-                width: 36
+                width: 40
                 height: parent.height
                 label: "◀"
                 onClicked: root.shift(-1)
@@ -77,7 +78,7 @@ Rectangle {
                 text: root.monthNames[root.month] + " " + root.year
                 color: root.pal.fgHi
                 font.family: root.pal.fontFamily
-                font.pixelSize: 15
+                font.pixelSize: 16
                 font.bold: true
 
                 MouseArea {
@@ -90,7 +91,7 @@ Rectangle {
             Btn {
                 pal: root.pal
                 anchors.right: parent.right
-                width: 36
+                width: 40
                 height: parent.height
                 label: "▶"
                 onClicked: root.shift(1)
@@ -114,7 +115,7 @@ Rectangle {
                         text: root.dayNames[parent.index]
                         color: root.pal.fgDim
                         font.family: root.pal.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                     }
                 }
             }
@@ -130,7 +131,7 @@ Rectangle {
                                                     && root.month === root.todayM && root.year === root.todayY
 
                     width: grid.width / 7
-                    height: 30
+                    height: 32
                     radius: 0
                     color: isToday ? root.pal.fg : "transparent"
 
@@ -140,7 +141,7 @@ Rectangle {
                         text: cell.day
                         color: cell.isToday ? root.pal.bg : (cell.index % 7 >= 5 ? root.pal.fgDim : root.pal.fg)
                         font.family: root.pal.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: 14
                         font.bold: cell.isToday
                     }
                 }

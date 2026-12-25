@@ -96,7 +96,17 @@
   programs.luciole.enable = true;
   services.gvfs.enable = true;
   programs.hyprland.enable = true;
-  programs.steam.enable = true;
+  # --- steam con gamescope
+  programs.steam = {
+    enable = true;
+    gamescopeSession.enable = true;
+  };
+
+  programs.gamescope = {
+    enable = true;
+    capSysNice = true;
+  };
+
   programs.qylock = {
     enable = true;
     theme = "pixel-night-city";
@@ -148,6 +158,7 @@
     nixfmt
     #------------
     brightnessctl
+    nicotine-plus
   ];
 
   # Carga automática del entorno de cada proyecto (flakes / nix develop)
@@ -167,6 +178,7 @@
     enable = true;
     apps.photocraft.enable = true;
     apps.wordcraft.enable = true;
+    apps.pdfcraft.enable = true;
   };
 
   services.keyd = {

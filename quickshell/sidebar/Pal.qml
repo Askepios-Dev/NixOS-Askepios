@@ -15,4 +15,7 @@ QtObject {
 
     // Debe coincidir con bar.default.thickness de Noctalia
     readonly property int barHeight: 28
+
+    // Misma opacidad que las ventanas de Hyprland (active_opacity)
+    readonly property real panelOpacity: 0.8
 }

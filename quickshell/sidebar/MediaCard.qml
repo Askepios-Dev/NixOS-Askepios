@@ -27,6 +27,9 @@ Rectangle {
         return m + ":" + (s < 10 ? "0" : "") + s
     }
 
+    // Portada proporcional al ancho del panel
+    readonly property real artSize: Math.min(110, Math.round((width - 24) * 0.34))
+
     implicitHeight: col.implicitHeight + 24
     radius: 0
     color: pal.bgAlt
@@ -51,16 +54,17 @@ Rectangle {
             text: root.player ? "REPRODUCIENDO  ·  " + String(root.player.identity).toUpperCase() : "REPRODUCTOR"
             color: root.pal.fgDim
             font.family: root.pal.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: 13
+            font.bold: true
             font.letterSpacing: 2
         }
 
         Text {
             visible: root.player === null
             text: "Nada en reproducción"
-            color: root.pal.fgDim
+            color: root.pal.fg
             font.family: root.pal.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: 14
         }
 
         Row {
@@ -69,8 +73,8 @@ Rectangle {
             spacing: 12
 
             Rectangle {
-                width: 84
-                height: 84
+                width: root.artSize
+                height: root.artSize
                 radius: 0
                 color: root.pal.bg
                 border.color: root.pal.line
@@ -88,7 +92,7 @@ Rectangle {
             }
 
             Column {
-                width: parent.width - 84 - parent.spacing
+                width: parent.width - root.artSize - parent.spacing
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
 
@@ -98,7 +102,7 @@ Rectangle {
                     text: root.player ? (root.player.trackTitle || "Sin título") : ""
                     color: root.pal.fgHi
                     font.family: root.pal.fontFamily
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     font.bold: true
                 }
                 Text {
@@ -107,7 +111,7 @@ Rectangle {
                     text: root.player ? (root.player.trackArtist || "Artista desconocido") : ""
                     color: root.pal.fg
                     font.family: root.pal.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: 14
                 }
                 Text {
                     width: parent.width
@@ -115,7 +119,7 @@ Rectangle {
                     text: root.player ? (root.player.trackAlbum || "") : ""
                     color: root.pal.fgDim
                     font.family: root.pal.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                 }
             }
         }
@@ -124,13 +128,13 @@ Rectangle {
         Item {
             visible: root.player !== null
             width: parent.width
-            height: 14
+            height: 16
 
             Rectangle {
                 id: bar
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
-                height: 6
+                height: 8
                 color: root.pal.bg
                 border.color: root.pal.line
                 border.width: 1
@@ -157,46 +161,46 @@ Rectangle {
         Item {
             visible: root.player !== null
             width: parent.width
-            height: 14
+            height: 16
 
             Text {
                 anchors.left: parent.left
                 text: root.player ? root.fmt(root.player.position) : "0:00"
                 color: root.pal.fgDim
                 font.family: root.pal.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: 13
             }
             Text {
                 anchors.right: parent.right
                 text: root.player ? root.fmt(root.player.length) : "0:00"
                 color: root.pal.fgDim
                 font.family: root.pal.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: 13
             }
         }
 
         Row {
             visible: root.player !== null
-            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
             spacing: 8
 
             Btn {
                 pal: root.pal
-                width: 64
+                width: Math.floor((parent.width - 16) / 3)
                 label: "◀◀"
                 enabled: root.player !== null && root.player.canGoPrevious
                 onClicked: root.player.previous()
             }
             Btn {
                 pal: root.pal
-                width: 80
+                width: Math.floor((parent.width - 16) / 3)
                 label: root.player && root.player.isPlaying ? "❚❚" : "▶"
                 enabled: root.player !== null && root.player.canTogglePlaying
                 onClicked: root.player.togglePlaying()
             }
             Btn {
                 pal: root.pal
-                width: 64
+                width: Math.floor((parent.width - 16) / 3)
                 label: "▶▶"
                 enabled: root.player !== null && root.player.canGoNext
                 onClicked: root.player.next()

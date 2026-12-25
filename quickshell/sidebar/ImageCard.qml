@@ -13,7 +13,7 @@ Rectangle {
     required property bool active
 
     readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/tayama-sidebar"
-    readonly property string userAgent: "Mozilla/5.0 (X11; Linux x86_64) tayama-sidebar/1.0"
+    readonly property string userAgent: "tayama-sidebar/1.0"
 
     property string postId: ""
     property string artist: ""
@@ -23,6 +23,15 @@ Rectangle {
 
     property string pendingId: ""
     property string pendingArtist: ""
+
+    // Espacio extra que el panel le regala a la imagen para llenar la altura
+    property real extra: 0
+
+    readonly property real inputH: 36
+    readonly property real imgBase: Math.round((width - 24) * 1.0)
+    readonly property real maxExtra: Math.round((width - 24) * 0.9)
+    // Altura sin el extra (se calcula aparte para no crear bucles)
+    readonly property real baseHeight: 24 + titleText.implicitHeight + imgBase + 18 + inputH + 3 * 10
 
     implicitHeight: col.implicitHeight + 24
     radius: 0
@@ -54,21 +63,32 @@ Rectangle {
         busy = true
         pendingId = id
         status = "Buscando post " + id + "…"
-        fetchProc.command = ["curl", "-s", "-m", "20", "-A", userAgent,
-                             "https://danbooru.donmai.us/posts/" + id + ".json"]
+        fetchProc.command = ["sh", "-c",
+                             'curl -sS -m 20 -A "$2" -H "Accept: application/json" -w "\\n%{http_code}" "$1" 2>&1',
+                             "sh", "https://danbooru.donmai.us/posts/" + id + ".json", userAgent]
         fetchProc.running = true
     }
 
     function onPost(raw) {
+        // La última línea es el código HTTP; lo anterior es el cuerpo (o el error de curl)
+        var lines = String(raw).replace(/\s+$/, "").split("\n")
+        var code = lines.pop()
+        var body = lines.join("\n")
+        console.log("[sidebar] danbooru http=" + code + " body=" + body.slice(0, 300))
+
+        if (!/^\d{3}$/.test(code) || code === "000") {
+            fail("Sin conexión: " + (String(raw).trim().split("\n")[0] || "curl no respondió").slice(0, 80))
+            return
+        }
         var p
         try {
-            p = JSON.parse(raw)
+            p = JSON.parse(body)
         } catch (e) {
-            fail("Danbooru no respondió (¿hay internet?)")
+            fail("Danbooru respondió HTTP " + code + " (no es JSON)")
             return
         }
         if (!p || p.success === false || !p.id) {
-            fail(p && p.message ? p.message : "Post no encontrado")
+            fail(p && p.message ? p.message : "Post no encontrado (HTTP " + code + ")")
             return
         }
         var url = p.large_file_url || p.file_url || p.preview_file_url || ""
@@ -148,17 +168,19 @@ Rectangle {
         spacing: 10
 
         Text {
+            id: titleText
             text: "IMAGEN"
             color: root.pal.fgDim
             font.family: root.pal.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: 13
+            font.bold: true
             font.letterSpacing: 2
         }
 
         Rectangle {
             id: imgArea
             width: parent.width
-            height: Math.round(width * 1.15)
+            height: root.imgBase + Math.max(0, root.extra)
             radius: 0
             color: root.pal.bg
             border.color: root.pal.line
@@ -189,7 +211,7 @@ Rectangle {
                       : (img.status === Image.Loading ? "Cargando…" : "No se pudo leer la imagen guardada.")
                 color: root.pal.fgDim
                 font.family: root.pal.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: 14
             }
 
             MouseArea {
@@ -202,19 +224,20 @@ Rectangle {
 
         Text {
             width: parent.width
+            height: 18
+            verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            visible: text !== ""
             text: root.status !== ""
                   ? root.status
                   : (root.postId !== "" ? "#" + root.postId + (root.artist !== "" ? "  ·  " + root.artist : "") : "")
-            color: root.status !== "" && !root.busy ? root.pal.error : root.pal.fgDim
+            color: root.status !== "" && !root.busy ? root.pal.error : root.pal.fg
             font.family: root.pal.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: 14
         }
 
         Row {
             width: parent.width
-            height: 34
+            height: root.inputH
             spacing: 8
 
             Rectangle {
@@ -236,7 +259,7 @@ Rectangle {
                     selectionColor: root.pal.fg
                     selectedTextColor: root.pal.bg
                     font.family: root.pal.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: 14
                     onAccepted: root.loadPost(text)
                 }
 
@@ -248,7 +271,7 @@ Rectangle {
                     text: "ID o enlace de Danbooru"
                     color: root.pal.fgDim
                     font.family: root.pal.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: 14
                 }
             }
 

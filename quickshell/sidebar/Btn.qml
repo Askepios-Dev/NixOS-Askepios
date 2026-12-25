@@ -9,7 +9,7 @@ Rectangle {
     signal clicked()
 
     implicitWidth: txt.implicitWidth + 24
-    implicitHeight: 30
+    implicitHeight: 32
     radius: 0
     opacity: enabled ? 1.0 : 0.4
     color: ma.pressed ? pal.fg : (ma.containsMouse ? pal.bgHi : pal.bg)
@@ -22,7 +22,7 @@ Rectangle {
         text: root.label
         color: ma.pressed ? root.pal.bg : root.pal.fg
         font.family: root.pal.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: 14
     }
 
     MouseArea {

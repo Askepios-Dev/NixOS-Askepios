@@ -5,58 +5,62 @@ import QtQuick
 // Panel lateral derecho (Tayama).
 //   Abrir/cerrar:   qs -c sidebar ipc call sidebar toggle      (SUPER + R)
 //   Cambiar imagen: qs -c sidebar ipc call sidebar setPost 12345
-//   Tamaño:         botones - / + del encabezado (se recuerda entre sesiones)
+//   Ancho:          botones - / + del encabezado (se recuerda entre sesiones)
+//
+// El panel reserva su propio espacio a la derecha: las ventanas se acomodan
+// a su lado en lugar de quedar tapadas.
 ShellRoot {
     id: shell
 
     property bool open: false
-    property real zoom: 0.7
+    property int panelWidth: 280
 
-    readonly property int baseWidth: 436
-    readonly property real minZoom: 0.5
-    readonly property real maxZoom: 1.4
+    readonly property int minWidth: 240
+    readonly property int maxWidth: 560
+    readonly property int step: 40
+    readonly property int gap: 8
     readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/tayama-sidebar"
 
-    function clampZoom(z) {
-        return Math.max(minZoom, Math.min(maxZoom, Math.round(z * 10) / 10))
+    function clampWidth(w) {
+        return Math.max(minWidth, Math.min(maxWidth, Math.round(w / 10) * 10))
     }
 
-    function setZoom(z) {
-        zoom = clampZoom(z)
+    function setWidth(w) {
+        panelWidth = clampWidth(w)
         saveTimer.restart()
     }
 
     // Colores y tipografía (Pal.qml)
     Pal { id: theme }
 
-    // Guarda el tamaño un momento después del último clic
+    // Guarda el ancho un momento después del último clic
     Timer {
         id: saveTimer
         interval: 400
         onTriggered: {
-            saveZoom.command = ["sh", "-c", 'mkdir -p "$2" && printf "%s" "$1" > "$2/zoom"',
-                                "sh", String(shell.zoom), shell.stateDir]
-            saveZoom.running = true
+            saveWidth.command = ["sh", "-c", 'mkdir -p "$2" && printf "%s" "$1" > "$2/width"',
+                                 "sh", String(shell.panelWidth), shell.stateDir]
+            saveWidth.running = true
         }
     }
 
     Process {
-        id: saveZoom
+        id: saveWidth
     }
 
     Process {
-        id: readZoom
-        command: ["sh", "-c", 'cat "$1/zoom" 2>/dev/null', "sh", shell.stateDir]
+        id: readWidth
+        command: ["sh", "-c", 'cat "$1/width" 2>/dev/null', "sh", shell.stateDir]
         stdout: StdioCollector {
             onStreamFinished: {
-                var z = parseFloat(text)
-                if (!isNaN(z))
-                    shell.zoom = shell.clampZoom(z)
+                var w = parseInt(text)
+                if (!isNaN(w))
+                    shell.panelWidth = shell.clampWidth(w)
             }
         }
     }
 
-    Component.onCompleted: readZoom.running = true
+    Component.onCompleted: readWidth.running = true
 
     IpcHandler {
         target: "sidebar"
@@ -79,26 +83,36 @@ ShellRoot {
             right: true
             bottom: true
         }
-        margins {
-            top: theme.barHeight
-        }
-        implicitWidth: Math.round(shell.baseWidth * shell.zoom)
-        color: theme.bg
-        exclusionMode: ExclusionMode.Ignore
+        implicitWidth: shell.panelWidth
+
+        // Reserva el espacio: las ventanas se ajustan a su lado
+        exclusionMode: ExclusionMode.Normal
+        exclusiveZone: shell.panelWidth
+
+        // La transparencia se aplica a todo el panel a la vez (como en las ventanas)
+        color: "transparent"
         focusable: true
 
         Item {
+            id: root
             anchors.fill: parent
             focus: true
+            opacity: theme.panelOpacity
+            layer.enabled: true
             Keys.onEscapePressed: shell.open = false
 
-            // ---------- encabezado fijo (no se escala) ----------
+            Rectangle {
+                anchors.fill: parent
+                color: theme.bg
+            }
+
+            // ---------- encabezado fijo ----------
             Item {
                 id: header
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
-                height: 34
+                height: 38
 
                 Text {
                     anchors.left: parent.left
@@ -107,7 +121,8 @@ ShellRoot {
                     text: "PANEL"
                     color: theme.fgDim
                     font.family: theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: 13
+                    font.bold: true
                     font.letterSpacing: 2
                 }
 
@@ -119,37 +134,37 @@ ShellRoot {
 
                     Btn {
                         pal: theme
-                        width: 28
-                        height: 24
+                        width: 30
+                        height: 26
                         label: "-"
-                        enabled: shell.zoom > shell.minZoom + 0.01
-                        onClicked: shell.setZoom(shell.zoom - 0.1)
+                        enabled: shell.panelWidth > shell.minWidth
+                        onClicked: shell.setWidth(shell.panelWidth - shell.step)
                     }
 
                     Text {
-                        width: 44
-                        height: 24
+                        width: 48
+                        height: 26
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
-                        text: Math.round(shell.zoom * 100) + "%"
+                        text: shell.panelWidth
                         color: theme.fg
                         font.family: theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                     }
 
                     Btn {
                         pal: theme
-                        width: 28
-                        height: 24
+                        width: 30
+                        height: 26
                         label: "+"
-                        enabled: shell.zoom < shell.maxZoom - 0.01
-                        onClicked: shell.setZoom(shell.zoom + 0.1)
+                        enabled: shell.panelWidth < shell.maxWidth
+                        onClicked: shell.setWidth(shell.panelWidth + shell.step)
                     }
 
                     Btn {
                         pal: theme
-                        width: 28
-                        height: 24
+                        width: 30
+                        height: 26
                         label: "×"
                         onClicked: shell.open = false
                     }
@@ -173,7 +188,7 @@ ShellRoot {
                 color: theme.line
             }
 
-            // ---------- contenido, escalado según el tamaño ----------
+            // ---------- contenido ----------
             Item {
                 id: viewport
                 anchors.top: header.bottom
@@ -182,65 +197,70 @@ ShellRoot {
                 anchors.right: parent.right
                 clip: true
 
-                Item {
-                    id: scaler
-                    width: shell.baseWidth
-                    height: viewport.height / shell.zoom
-                    scale: shell.zoom
-                    transformOrigin: Item.TopLeft
+                Flickable {
+                    id: flick
+                    anchors.fill: parent
+                    anchors.leftMargin: 9
+                    anchors.rightMargin: 9
+                    anchors.topMargin: 8
+                    anchors.bottomMargin: 8
+                    contentWidth: width
+                    contentHeight: col.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    flickableDirection: Flickable.VerticalFlick
 
-                    Flickable {
-                        id: flick
-                        anchors.fill: parent
-                        anchors.leftMargin: 9
-                        anchors.rightMargin: 9
-                        anchors.topMargin: 8
-                        anchors.bottomMargin: 8
-                        contentWidth: width
-                        contentHeight: col.implicitHeight
-                        clip: true
-                        boundsBehavior: Flickable.StopAtBounds
-                        flickableDirection: Flickable.VerticalFlick
+                    // Altura que sobra cuando las tarjetas no llenan el panel
+                    readonly property real spare: Math.max(0, height
+                        - (images.baseHeight + media.implicitHeight
+                           + cal.implicitHeight + res.implicitHeight)
+                        - 3 * shell.gap - 2)
+                    // La imagen se estira primero; si ya no puede, el resto va entre tarjetas
+                    readonly property real imageExtra: Math.min(spare, images.maxExtra)
+                    readonly property real leftover: spare - imageExtra
 
-                        Column {
-                            id: col
-                            width: flick.width
-                            spacing: 8
+                    Column {
+                        id: col
+                        width: flick.width
+                        spacing: shell.gap + flick.leftover / 3
 
-                            ImageCard {
-                                id: images
-                                width: col.width
-                                pal: theme
-                                active: shell.open
-                            }
-                            MediaCard {
-                                width: col.width
-                                pal: theme
-                                active: shell.open
-                            }
-                            CalendarCard {
-                                width: col.width
-                                pal: theme
-                                active: shell.open
-                            }
-                            ResourcesCard {
-                                width: col.width
-                                pal: theme
-                                active: shell.open
-                            }
+                        ImageCard {
+                            id: images
+                            width: col.width
+                            pal: theme
+                            active: shell.open
+                            extra: flick.imageExtra
+                        }
+                        MediaCard {
+                            id: media
+                            width: col.width
+                            pal: theme
+                            active: shell.open
+                        }
+                        CalendarCard {
+                            id: cal
+                            width: col.width
+                            pal: theme
+                            active: shell.open
+                        }
+                        ResourcesCard {
+                            id: res
+                            width: col.width
+                            pal: theme
+                            active: shell.open
                         }
                     }
+                }
 
-                    // Indicador de scroll
-                    Rectangle {
-                        visible: flick.contentHeight > flick.height
-                        anchors.right: parent.right
-                        anchors.rightMargin: 2
-                        width: 3
-                        y: flick.y + flick.visibleArea.yPosition * flick.height
-                        height: Math.max(24, flick.visibleArea.heightRatio * flick.height)
-                        color: theme.line
-                    }
+                // Indicador de scroll
+                Rectangle {
+                    visible: flick.contentHeight > flick.height + 1
+                    anchors.right: parent.right
+                    anchors.rightMargin: 2
+                    width: 3
+                    y: flick.y + flick.visibleArea.yPosition * flick.height
+                    height: Math.max(24, flick.visibleArea.heightRatio * flick.height)
+                    color: theme.line
                 }
             }
         }
