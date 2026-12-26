@@ -6,13 +6,14 @@ Rectangle {
 
     required property var pal
     property string label: ""
+    property bool active: false
     signal clicked()
 
     implicitWidth: txt.implicitWidth + 24
     implicitHeight: 32
     radius: 0
     opacity: enabled ? 1.0 : 0.4
-    color: ma.pressed ? pal.fg : (ma.containsMouse ? pal.bgHi : pal.bg)
+    color: (ma.pressed || active) ? pal.fg : (ma.containsMouse ? pal.bgHi : pal.bg)
     border.color: pal.line
     border.width: 1
 
@@ -20,7 +21,7 @@ Rectangle {
         id: txt
         anchors.centerIn: parent
         text: root.label
-        color: ma.pressed ? root.pal.bg : root.pal.fg
+        color: (ma.pressed || root.active) ? root.pal.bg : root.pal.fg
         font.family: root.pal.fontFamily
         font.pixelSize: 14
     }

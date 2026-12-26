@@ -2,256 +2,219 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Panel lateral derecho (Tayama).
-//   Abrir/cerrar:   qs -c sidebar ipc call sidebar toggle      (SUPER + R)
-//   Cambiar imagen: qs -c sidebar ipc call sidebar setPost 12345
-//   Ancho:          botones - / + del encabezado (se recuerda entre sesiones)
+// Barras laterales Tayama (estilo ArchEclipse, plano y con la paleta del rice)
 //
-// El panel reserva su propio espacio a la derecha: las ventanas se acomodan
-// a su lado en lugar de quedar tapadas.
+//   Derecha  (imagen, reproductor, calendario, recursos):
+//       qs -c sidebar ipc call sidebar toggle        (SUPER + R)
+//       qs -c sidebar ipc call sidebar setPost 12345
+//   Izquierda (explorador de Danbooru / Safebooru):
+//       qs -c sidebar ipc call booru toggle          (SUPER + B)
+//       qs -c sidebar ipc call booru search "blue_hair"
+//
+// Cada barra reserva su propio espacio: las ventanas se acomodan a su lado.
 ShellRoot {
     id: shell
 
-    property bool open: false
-    property int panelWidth: 280
+    property bool rightOpen: false
+    property bool leftOpen: false
+    property int rightWidth: 300
+    property int leftWidth: 400
+    property var favIds: []
 
-    readonly property int minWidth: 240
+    readonly property int minWidth: 260
     readonly property int maxWidth: 560
     readonly property int step: 40
-    readonly property int gap: 8
     readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/tayama-sidebar"
 
     function clampWidth(w) {
         return Math.max(minWidth, Math.min(maxWidth, Math.round(w / 10) * 10))
     }
 
-    function setWidth(w) {
-        panelWidth = clampWidth(w)
-        saveTimer.restart()
+    function setRight(w) {
+        rightWidth = clampWidth(w)
+        widthTimer.restart()
+    }
+
+    function setLeft(w) {
+        leftWidth = clampWidth(w)
+        widthTimer.restart()
+    }
+
+    function toggleFav(id) {
+        var list = favIds.slice()
+        var i = list.indexOf(id)
+        if (i >= 0)
+            list.splice(i, 1)
+        else
+            list.push(id)
+        favIds = list
+        favTimer.restart()
     }
 
     // Colores y tipografía (Pal.qml)
     Pal { id: theme }
 
-    // Guarda el ancho un momento después del último clic
+    // ---------- persistencia (anchos y favoritos) ----------
     Timer {
-        id: saveTimer
+        id: widthTimer
         interval: 400
         onTriggered: {
-            saveWidth.command = ["sh", "-c", 'mkdir -p "$2" && printf "%s" "$1" > "$2/width"',
-                                 "sh", String(shell.panelWidth), shell.stateDir]
-            saveWidth.running = true
+            saveWidths.command = ["sh", "-c", 'mkdir -p "$3" && printf "%s\\n%s\\n" "$1" "$2" > "$3/widths"',
+                                  "sh", String(shell.rightWidth), String(shell.leftWidth), shell.stateDir]
+            saveWidths.running = true
+        }
+    }
+
+    Timer {
+        id: favTimer
+        interval: 300
+        onTriggered: {
+            saveFavs.command = ["sh", "-c",
+                                'dir="$1"; shift; mkdir -p "$dir"; printf "%s\\n" "$@" > "$dir/favorites"',
+                                "sh", shell.stateDir].concat(shell.favIds)
+            saveFavs.running = true
         }
     }
 
     Process {
-        id: saveWidth
+        id: saveWidths
     }
 
     Process {
-        id: readWidth
-        command: ["sh", "-c", 'cat "$1/width" 2>/dev/null', "sh", shell.stateDir]
+        id: saveFavs
+    }
+
+    Process {
+        id: readWidths
+        command: ["sh", "-c", 'cat "$1/widths" 2>/dev/null', "sh", shell.stateDir]
         stdout: StdioCollector {
             onStreamFinished: {
-                var w = parseInt(text)
-                if (!isNaN(w))
-                    shell.panelWidth = shell.clampWidth(w)
+                var l = text.trim().split("\n")
+                var r = parseInt(l[0])
+                var le = parseInt(l[1])
+                if (!isNaN(r))
+                    shell.rightWidth = shell.clampWidth(r)
+                if (!isNaN(le))
+                    shell.leftWidth = shell.clampWidth(le)
             }
         }
     }
 
-    Component.onCompleted: readWidth.running = true
-
-    IpcHandler {
-        target: "sidebar"
-
-        function toggle(): void { shell.open = !shell.open }
-        function show(): void { shell.open = true }
-        function hide(): void { shell.open = false }
-        function setPost(id: string): void {
-            shell.open = true
-            images.loadPost(id)
+    Process {
+        id: readFavs
+        command: ["sh", "-c", 'cat "$1/favorites" 2>/dev/null', "sh", shell.stateDir]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                shell.favIds = text.split("\n").map(function (s) { return s.trim() })
+                                   .filter(function (s) { return /^\d+$/.test(s) })
+            }
         }
     }
 
-    PanelWindow {
-        id: win
+    Component.onCompleted: {
+        readWidths.running = true
+        readFavs.running = true
+    }
 
-        visible: shell.open
+    // ---------- control desde fuera ----------
+    IpcHandler {
+        target: "sidebar"
+
+        function toggle(): void { shell.rightOpen = !shell.rightOpen }
+        function show(): void { shell.rightOpen = true }
+        function hide(): void { shell.rightOpen = false }
+        function setPost(id: string): void {
+            shell.rightOpen = true
+            rightPanel.loadPost(id)
+        }
+    }
+
+    IpcHandler {
+        target: "booru"
+
+        function toggle(): void { shell.leftOpen = !shell.leftOpen }
+        function show(): void { shell.leftOpen = true }
+        function hide(): void { shell.leftOpen = false }
+        function search(tags: string): void {
+            shell.leftOpen = true
+            leftPanel.search(tags)
+        }
+    }
+
+    // ---------- barra derecha ----------
+    PanelWindow {
+        id: rightWin
+
+        visible: shell.rightOpen
         anchors {
             top: true
             right: true
             bottom: true
         }
-        implicitWidth: shell.panelWidth
-
-        // Reserva el espacio: las ventanas se ajustan a su lado
+        implicitWidth: shell.rightWidth
         exclusionMode: ExclusionMode.Normal
-        exclusiveZone: shell.panelWidth
-
-        // La transparencia se aplica a todo el panel a la vez (como en las ventanas)
+        exclusiveZone: shell.rightWidth
         color: "transparent"
         focusable: true
 
-        Item {
-            id: root
+        PanelFrame {
             anchors.fill: parent
-            focus: true
-            opacity: theme.panelOpacity
-            layer.enabled: true
-            Keys.onEscapePressed: shell.open = false
+            pal: theme
+            rightSide: true
+            onEscapePressed: shell.rightOpen = false
 
-            Rectangle {
+            RightPanel {
+                id: rightPanel
                 anchors.fill: parent
-                color: theme.bg
+                pal: theme
+                active: shell.rightOpen
+                favIds: shell.favIds
+                canWiden: shell.rightWidth < shell.maxWidth
+                canNarrow: shell.rightWidth > shell.minWidth
+                onWiden: shell.setRight(shell.rightWidth + shell.step)
+                onNarrow: shell.setRight(shell.rightWidth - shell.step)
+                onCloseRequested: shell.rightOpen = false
+                onFavToggled: (id) => shell.toggleFav(id)
             }
+        }
+    }
 
-            // ---------- encabezado fijo ----------
-            Item {
-                id: header
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: 38
+    // ---------- barra izquierda ----------
+    PanelWindow {
+        id: leftWin
 
-                Row {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
+        visible: shell.leftOpen
+        anchors {
+            top: true
+            left: true
+            bottom: true
+        }
+        implicitWidth: shell.leftWidth
+        exclusionMode: ExclusionMode.Normal
+        exclusiveZone: shell.leftWidth
+        color: "transparent"
+        focusable: true
 
-                    Btn {
-                        pal: theme
-                        width: 30
-                        height: 26
-                        label: "-"
-                        enabled: shell.panelWidth > shell.minWidth
-                        onClicked: shell.setWidth(shell.panelWidth - shell.step)
-                    }
+        PanelFrame {
+            anchors.fill: parent
+            pal: theme
+            rightSide: false
+            onEscapePressed: shell.leftOpen = false
 
-                    Text {
-                        width: 48
-                        height: 26
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: shell.panelWidth
-                        color: theme.fg
-                        font.family: theme.fontFamily
-                        font.pixelSize: 13
-                    }
-
-                    Btn {
-                        pal: theme
-                        width: 30
-                        height: 26
-                        label: "+"
-                        enabled: shell.panelWidth < shell.maxWidth
-                        onClicked: shell.setWidth(shell.panelWidth + shell.step)
-                    }
-
-                    Btn {
-                        pal: theme
-                        width: 30
-                        height: 26
-                        label: "×"
-                        onClicked: shell.open = false
-                    }
-                }
-
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    height: 1
-                    color: theme.line
-                }
-            }
-
-            // Borde izquierdo
-            Rectangle {
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                width: 1
-                color: theme.line
-            }
-
-            // ---------- contenido ----------
-            Item {
-                id: viewport
-                anchors.top: header.bottom
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                clip: true
-
-                Flickable {
-                    id: flick
-                    anchors.fill: parent
-                    anchors.leftMargin: 9
-                    anchors.rightMargin: 9
-                    anchors.topMargin: 8
-                    anchors.bottomMargin: 8
-                    contentWidth: width
-                    contentHeight: col.implicitHeight
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    flickableDirection: Flickable.VerticalFlick
-
-                    // Altura que sobra cuando las tarjetas no llenan el panel
-                    readonly property real spare: Math.max(0, height
-                        - (images.implicitHeight + media.implicitHeight
-                           + cal.baseHeight + res.baseHeight)
-                        - 3 * shell.gap - 2)
-                    // Se reparte entre el calendario y los recursos; lo demás, entre tarjetas
-                    readonly property real calExtra: Math.min(spare * 0.55, 120)
-                    readonly property real resExtra: Math.min(spare * 0.45, 120)
-                    readonly property real leftover: Math.max(0, spare - calExtra - resExtra)
-
-                    Column {
-                        id: col
-                        width: flick.width
-                        spacing: shell.gap + flick.leftover / 3
-
-                        ImageCard {
-                            id: images
-                            width: col.width
-                            pal: theme
-                            active: shell.open
-                            maxHeight: flick.height * 0.8
-                        }
-                        MediaCard {
-                            id: media
-                            width: col.width
-                            pal: theme
-                            active: shell.open
-                        }
-                        CalendarCard {
-                            id: cal
-                            width: col.width
-                            pal: theme
-                            active: shell.open
-                            extra: flick.calExtra
-                        }
-                        ResourcesCard {
-                            id: res
-                            width: col.width
-                            pal: theme
-                            active: shell.open
-                            extra: flick.resExtra
-                        }
-                    }
-                }
-
-                // Indicador de scroll
-                Rectangle {
-                    visible: flick.contentHeight > flick.height + 1
-                    anchors.right: parent.right
-                    anchors.rightMargin: 2
-                    width: 3
-                    y: flick.y + flick.visibleArea.yPosition * flick.height
-                    height: Math.max(24, flick.visibleArea.heightRatio * flick.height)
-                    color: theme.line
+            LeftPanel {
+                id: leftPanel
+                anchors.fill: parent
+                pal: theme
+                active: shell.leftOpen
+                favIds: shell.favIds
+                canWiden: shell.leftWidth < shell.maxWidth
+                canNarrow: shell.leftWidth > shell.minWidth
+                onWiden: shell.setLeft(shell.leftWidth + shell.step)
+                onNarrow: shell.setLeft(shell.leftWidth - shell.step)
+                onCloseRequested: shell.leftOpen = false
+                onPicked: (id) => {
+                    rightPanel.loadPost(id)
+                    shell.rightOpen = true
                 }
             }
         }

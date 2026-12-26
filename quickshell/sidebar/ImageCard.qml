@@ -24,6 +24,11 @@ Rectangle {
     property string pendingId: ""
     property string pendingArtist: ""
 
+    // Favoritos (los guarda el panel principal)
+    property var favIds: []
+    readonly property bool isFav: postId !== "" && favIds.indexOf(postId) >= 0
+    signal favToggled(string id)
+
     // La altura sale de la proporción de la imagen (no se recorta nada)
     property real maxHeight: 100000
     property real lastRatio: 1.2
@@ -259,17 +264,36 @@ Rectangle {
                 width: parent.width - 16
                 spacing: 6
 
-                Text {
+                Item {
                     width: parent.width
-                    height: 18
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
-                    text: root.status !== ""
-                          ? root.status
-                          : (root.postId !== "" ? "#" + root.postId + (root.artist !== "" ? "  ·  " + root.artist : "") : "")
-                    color: root.status !== "" && !root.busy ? root.pal.error : root.pal.fg
-                    font.family: root.pal.fontFamily
-                    font.pixelSize: 14
+                    height: 28
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.right: heart.left
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: root.status !== ""
+                              ? root.status
+                              : (root.postId !== "" ? "#" + root.postId + (root.artist !== "" ? "  ·  " + root.artist : "") : "")
+                        color: root.status !== "" && !root.busy ? root.pal.error : root.pal.fg
+                        font.family: root.pal.fontFamily
+                        font.pixelSize: 14
+                    }
+
+                    IconBtn {
+                        id: heart
+                        pal: root.pal
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 30
+                        height: 28
+                        visible: root.postId !== ""
+                        icon: root.isFav ? "\uF004" : "\uF08A"
+                        iconColor: root.isFav ? root.pal.error : root.pal.fg
+                        onClicked: root.favToggled(root.postId)
+                    }
                 }
 
                 Row {

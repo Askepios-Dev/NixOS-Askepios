@@ -528,6 +528,13 @@ in
           ];
         }
 
+        {
+          _args = [
+            "SUPER + L"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("qs -c sidebar ipc call booru toggle")'')
+          ];
+        }
+
         # --- Capturas ---
         {
           _args = [

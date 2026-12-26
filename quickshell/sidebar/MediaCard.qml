@@ -1,7 +1,9 @@
 import QtQuick
+import Quickshell.Io
 import Quickshell.Services.Mpris
 
-// Reproductor: toma el reproductor MPRIS que esté sonando (Spotify, navegador, etc.).
+// Reproductor: toma el reproductor MPRIS que esté sonando (Spotify, navegador, etc.)
+// y muestra la letra sincronizada (lrclib.net) con la línea actual resaltada.
 Rectangle {
     id: root
 
@@ -20,6 +22,120 @@ Rectangle {
         return first
     }
 
+    // ---------- letras ----------
+    readonly property string trackKey: player
+        ? String(player.trackTitle || "") + "|" + String(player.trackArtist || "") : ""
+    property var lyrics: []
+    property string fetchedKey: ""
+    property bool refetch: false
+
+    readonly property int lyricIndex: {
+        if (!player || lyrics.length === 0)
+            return -1
+        var p = player.position + 0.25
+        var idx = -1
+        for (var i = 0; i < lyrics.length; i++) {
+            if (lyrics[i].t <= p)
+                idx = i
+            else
+                break
+        }
+        return idx
+    }
+
+    function lineText(k) {
+        var i = lyricIndex + k
+        return (lyrics.length > 0 && i >= 0 && i < lyrics.length) ? lyrics[i].text : ""
+    }
+
+    function cleanTitle(t) {
+        var c = t.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, "")
+                 .replace(/\s+-\s+.*(remaster|version|mono|stereo|live|edit|mix|radio|single).*$/i, "")
+                 .trim()
+        return c !== "" ? c : t
+    }
+
+    function parseLrc(text) {
+        var out = []
+        String(text).split("\n").forEach(function (line) {
+            var re = /\[(\d+):(\d+(?:\.\d+)?)\]/g
+            var m
+            var times = []
+            while ((m = re.exec(line)) !== null)
+                times.push(parseInt(m[1]) * 60 + parseFloat(m[2]))
+            var txt = line.replace(/\[[^\]]*\]/g, "").trim()
+            if (txt === "")
+                return
+            times.forEach(function (t) { out.push({ t: t, text: txt }) })
+        })
+        out.sort(function (a, b) { return a.t - b.t })
+        return out
+    }
+
+    function loadLyrics() {
+        lyrics = []
+        if (!player || !player.trackTitle)
+            return
+        if (lyricProc.running) {
+            refetch = true
+            return
+        }
+        fetchedKey = trackKey
+        var title = cleanTitle(String(player.trackTitle))
+        var artist = String(player.trackArtist || "").split(/,|;|&/)[0].trim()
+        lyricProc.command = ["curl", "-sS", "-m", "15", "-A", "tayama-sidebar/1.0", "--get",
+                             "--data-urlencode", "track_name=" + title,
+                             "--data-urlencode", "artist_name=" + artist,
+                             "https://lrclib.net/api/search"]
+        lyricProc.running = true
+    }
+
+    function onLyrics(raw) {
+        if (fetchedKey !== trackKey)
+            return
+        var arr
+        try {
+            arr = JSON.parse(raw)
+        } catch (e) {
+            return
+        }
+        if (!Array.isArray(arr))
+            return
+        var len = player ? player.length : 0
+        var best = null
+        var bestDiff = 1e9
+        arr.forEach(function (it) {
+            if (!it || !it.syncedLyrics)
+                return
+            var d = Math.abs((it.duration || 0) - len)
+            if (d < bestDiff) {
+                best = it
+                bestDiff = d
+            }
+        })
+        // Si la duración no coincide, la letra estaría desfasada: mejor no mostrarla
+        if (best && (len <= 0 || bestDiff <= 8))
+            lyrics = parseLrc(best.syncedLyrics)
+    }
+
+    onTrackKeyChanged: loadLyrics()
+    Component.onCompleted: loadLyrics()
+
+    Process {
+        id: lyricProc
+        stdout: StdioCollector {
+            onStreamFinished: root.onLyrics(text)
+        }
+        onExited: {
+            if (root.refetch) {
+                root.refetch = false
+                root.loadLyrics()
+            }
+        }
+    }
+
+    // ---------- interfaz ----------
+
     function fmt(sec) {
         var s = Math.max(0, Math.floor(sec))
         var m = Math.floor(s / 60)
@@ -37,7 +153,7 @@ Rectangle {
     border.width: 1
 
     Timer {
-        interval: 1000
+        interval: root.lyrics.length > 0 ? 300 : 1000
         repeat: true
         running: root.active && root.player !== null && root.player.isPlaying
         onTriggered: if (root.player) root.player.positionChanged()
@@ -112,6 +228,48 @@ Rectangle {
                     font.family: root.pal.fontFamily
                     font.pixelSize: 13
                 }
+            }
+        }
+
+        // Letra: línea anterior, actual y siguiente
+        Column {
+            visible: root.player !== null && root.lyrics.length > 0
+            width: parent.width
+            spacing: 2
+
+            Text {
+                width: parent.width
+                height: 22
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                text: root.lineText(-1)
+                color: root.pal.fgDim
+                font.family: root.pal.fontFamily
+                font.pixelSize: 13
+            }
+            Text {
+                width: parent.width
+                height: 24
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                text: root.lineText(0)
+                color: root.pal.fgHi
+                font.family: root.pal.fontFamily
+                font.pixelSize: 15
+                font.bold: true
+            }
+            Text {
+                width: parent.width
+                height: 22
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                text: root.lineText(1)
+                color: root.pal.fgDim
+                font.family: root.pal.fontFamily
+                font.pixelSize: 13
             }
         }
 
