@@ -1,4 +1,4 @@
-# Tayama — NixOS rice
+# Askepios NixOS rice
 
 Configuración de NixOS minimalista, plana y monocromática: tinta oscura con texto crema, **sin bordes redondeados**, barra pegada al borde superior y animaciones rápidas. Todo se define de forma declarativa con flakes y Home Manager.
 
@@ -19,11 +19,12 @@ Configuración de NixOS minimalista, plana y monocromática: tinta oscura con te
 | GTK / Qt | Adwaita oscuro, sin esquinas redondeadas |
 | Música | Spotify + spotatui |
 | Chat | Vesktop |
+| Barras laterales | QML |
 
 ## Estética
 
-- Paleta única que sale de un solo lugar (el bloque `let` de `home.nix`) y se reutiliza en Noctalia, kitty, GTK, Hyprland y Emacs.
-- Barra de ancho completo, plana, sin cápsulas ni sombras, pegada arriba.
+- Paleta única que sale de un solo lugar (el bloque `let` de `home.nix`) y se reutiliza en Noctalia, kitty, GTK, QML, Hyprland y Emacs.
+- Barra superior minimalista.
 - Ventanas sin redondeo, borde de 1px y gaps mínimos.
 - Animaciones rápidas, tanto en Hyprland como en Noctalia.
 
@@ -45,12 +46,13 @@ Los colores ANSI de la terminal son versiones apagadas (rojo `#b5655a`, verde `#
 
 ```
 .
-├── flake.nix                  # entradas y definición del sistema
-├── flake.lock
-├── configuration.nix          # configuración del sistema (paquetes, fuentes, servicios)
-├── hardware-configuration.nix # específico de cada máquina
-├── home.nix                   # usuario: Hyprland, Noctalia, kitty, GTK, paleta
-└── emacs/
+|-- flake.nix                  # entradas y definición del sistema
+|-- flake.lock
+|-- configuration.nix          # configuración del sistema (paquetes, fuentes, servicios)
+|-- hardware-configuration.nix # específico de cada máquina
+|-- home.nix                   # usuario: Hyprland, Noctalia, kitty, GTK, paleta
+|-- Quickshell                 # Directoria con multiples archivos qml para las barras
+|-- emacs/
     └── tayama-theme.el        # tema de Emacs para Doom
 ```
 
@@ -108,6 +110,8 @@ En `configuration.nix`: usuario, zona horaria, locale y los paquetes que prefier
 | `Print` / `SUPER + Print` | Captura de región / pantalla completa |
 | `F2` / `F3` | Bajar / subir volumen |
 | `F5` / `F6` | Bajar / subir brillo |
+| `SUPER + E` | Abrir emacs |
+| `SUPER + SHIFT + E`| Abrir luciole(Explorador de archivos) |
 
 El trackpad usa scroll natural (invertido).
 
@@ -133,12 +137,6 @@ Doom necesita `git`, `ripgrep` y `fd`.
 ## Notas
 
 - **Discord:** el paquete `discord` de nixpkgs dio errores (`Cannot find module 'discord_desktop_core'`), por eso uso Vesktop.
-- **Sin cursor de Hyprland por defecto:** el cursor se fija con `home.pointerCursor` y las variables `XCURSOR_*` / `HYPRCURSOR_*`. Hay que cerrar sesión y volver a entrar para que cambie.
 - **Noctalia:** la GUI de ajustes guarda en `~/.local/state/noctalia/`. Si algo no cambia al editar `home.nix`, revisa ahí.
 - **Rollback:** si algo se rompe, `sudo nixos-rebuild switch --rollback` vuelve a la generación anterior.
 
-## Créditos
-
-- Wallpaper: ilustración del manga *Supermarket no Ura de Yani Suu Futari* (スーパーの裏でヤニ吸うふたり). Todos los derechos son de su autor.
-- Inspiración visual: un rice monocromático visto en r/unixporn.
-- [Noctalia](https://github.com/noctalia-dev/noctalia), [Hyprland](https://hypr.land), [Home Manager](https://github.com/nix-community/home-manager), [Doom Emacs](https://github.com/doomemacs/doomemacs) y [Phinger Cursors](https://github.com/phisch/phinger-cursors).
