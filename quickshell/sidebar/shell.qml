@@ -207,6 +207,8 @@ ShellRoot {
                 pal: theme
                 active: shell.leftOpen
                 favIds: shell.favIds
+                currentId: rightPanel.currentId
+                onFavToggled: (id) => shell.toggleFav(id)
                 canWiden: shell.leftWidth < shell.maxWidth
                 canNarrow: shell.leftWidth > shell.minWidth
                 onWiden: shell.setLeft(shell.leftWidth + shell.step)

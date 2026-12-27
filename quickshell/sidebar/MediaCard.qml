@@ -148,7 +148,7 @@ Rectangle {
 
     implicitHeight: col.implicitHeight + 24
     radius: 0
-    color: pal.bgAlt
+    color: pal.cardBg
     border.color: pal.line
     border.width: 1
 
@@ -231,7 +231,7 @@ Rectangle {
             }
         }
 
-        // Letra: línea anterior, actual y siguiente
+        // Letra: línea anterior, actual (hasta 2 líneas) y siguiente
         Column {
             visible: root.player !== null && root.lyrics.length > 0
             width: parent.width
@@ -239,7 +239,7 @@ Rectangle {
 
             Text {
                 width: parent.width
-                height: 22
+                height: 20
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
@@ -250,9 +250,11 @@ Rectangle {
             }
             Text {
                 width: parent.width
-                height: 24
+                height: 42
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
                 elide: Text.ElideRight
                 text: root.lineText(0)
                 color: root.pal.fgHi
@@ -262,7 +264,7 @@ Rectangle {
             }
             Text {
                 width: parent.width
-                height: 22
+                height: 20
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight

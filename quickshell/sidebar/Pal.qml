@@ -16,6 +16,10 @@ QtObject {
     // Debe coincidir con bar.default.thickness de Noctalia
     readonly property int barHeight: 28
 
-    // Misma opacidad que las ventanas de Hyprland (active_opacity)
+    // Misma opacidad que las ventanas de Hyprland (active_opacity).
+    // Solo los fondos son translúcidos: imágenes y texto se ven nítidos.
     readonly property real panelOpacity: 0.8
+    readonly property color panelBg: Qt.rgba(0.0863, 0.0863, 0.0784, panelOpacity)
+    readonly property color cardBg: Qt.rgba(0.1176, 0.1176, 0.1059, panelOpacity)
+    readonly property color scrim: Qt.rgba(0.0863, 0.0863, 0.0784, 0.88)
 }

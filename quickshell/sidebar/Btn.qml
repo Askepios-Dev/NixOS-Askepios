@@ -17,6 +17,10 @@ Rectangle {
     border.color: pal.line
     border.width: 1
 
+    Behavior on color {
+        ColorAnimation { duration: 90 }
+    }
+
     Text {
         id: txt
         anchors.centerIn: parent

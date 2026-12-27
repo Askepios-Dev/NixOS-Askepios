@@ -20,6 +20,9 @@ Item {
     readonly property int railWidth: 44
     readonly property int gap: 8
 
+    // Post que se está mostrando (la barra izquierda lo marca)
+    readonly property string currentId: images.postId
+
     function loadPost(id) {
         images.loadPost(id)
     }
@@ -130,7 +133,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         width: root.railWidth
-        color: root.pal.bgAlt
+        color: root.pal.cardBg
 
         Rectangle {
             anchors.top: parent.top
@@ -149,24 +152,32 @@ Item {
             IconBtn {
                 pal: root.pal
                 icon: "\uF03E"
+                tip: "Imagen"
+                tipSide: "left"
                 active: root.section === 0
                 onClicked: root.scrollTo(images)
             }
             IconBtn {
                 pal: root.pal
                 icon: "\uF001"
+                tip: "Reproductor"
+                tipSide: "left"
                 active: root.section === 1
                 onClicked: root.scrollTo(media)
             }
             IconBtn {
                 pal: root.pal
                 icon: "\uF073"
+                tip: "Calendario"
+                tipSide: "left"
                 active: root.section === 2
                 onClicked: root.scrollTo(cal)
             }
             IconBtn {
                 pal: root.pal
                 icon: "\uF2DB"
+                tip: "Recursos"
+                tipSide: "left"
                 active: root.section === 3
                 onClicked: root.scrollTo(res)
             }
@@ -181,18 +192,24 @@ Item {
             IconBtn {
                 pal: root.pal
                 icon: "\uF067"
+                tip: "Más ancho"
+                tipSide: "left"
                 enabled: root.canWiden
                 onClicked: root.widen()
             }
             IconBtn {
                 pal: root.pal
                 icon: "\uF068"
+                tip: "Más estrecho"
+                tipSide: "left"
                 enabled: root.canNarrow
                 onClicked: root.narrow()
             }
             IconBtn {
                 pal: root.pal
                 icon: "\uF00D"
+                tip: "Cerrar"
+                tipSide: "left"
                 onClicked: root.closeRequested()
             }
         }

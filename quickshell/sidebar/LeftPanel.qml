@@ -13,7 +13,9 @@ Item {
     property bool canWiden: true
     property bool canNarrow: true
     property var favIds: []
+    property string currentId: ""
 
+    signal favToggled(string id)
     signal widen()
     signal narrow()
     signal closeRequested()
@@ -166,7 +168,7 @@ Item {
         var list = []
         arr.forEach(function (p) {
             if (p && p.id && p.preview_file_url && p.image_width && p.image_height)
-                list.push({ id: String(p.id), w: p.image_width, h: p.image_height, thumb: p.preview_file_url })
+                list.push({ id: String(p.id), w: p.image_width, h: p.image_height, thumb: p.preview_file_url, r: String(p.rating || "") })
         })
         if (list.length === 0) {
             posts = []
@@ -228,11 +230,12 @@ Item {
     // ---------- carril de iconos ----------
     Rectangle {
         id: rail
+        z: 5
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         width: root.railWidth
-        color: root.pal.bgAlt
+        color: root.pal.cardBg
 
         Rectangle {
             anchors.top: parent.top
@@ -251,12 +254,14 @@ Item {
             IconBtn {
                 pal: root.pal
                 icon: "\uF03E"
+                tip: "Explorar"
                 active: !root.showFavs
                 onClicked: root.search(tagInput.text)
             }
             IconBtn {
                 pal: root.pal
                 icon: "\uF004"
+                tip: "Favoritos"
                 active: root.showFavs
                 onClicked: root.showFavorites()
             }
@@ -271,18 +276,21 @@ Item {
             IconBtn {
                 pal: root.pal
                 icon: "\uF067"
+                tip: "Más ancho"
                 enabled: root.canWiden
                 onClicked: root.widen()
             }
             IconBtn {
                 pal: root.pal
                 icon: "\uF068"
+                tip: "Más estrecho"
                 enabled: root.canNarrow
                 onClicked: root.narrow()
             }
             IconBtn {
                 pal: root.pal
                 icon: "\uF00D"
+                tip: "Cerrar"
                 onClicked: root.closeRequested()
             }
         }
@@ -356,7 +364,7 @@ Item {
         Flickable {
             id: grid
             anchors.top: searchBar.bottom
-            anchors.topMargin: 0
+            anchors.topMargin: 8
             anchors.bottom: bottomBar.top
             anchors.bottomMargin: 8
             anchors.left: parent.left
@@ -388,13 +396,24 @@ Item {
                             delegate: Rectangle {
                                 id: tile
                                 required property var modelData
+                                readonly property bool current: modelData.id === root.currentId
+                                readonly property bool fav: root.favIds.indexOf(modelData.id) >= 0
+
                                 width: colItem.width
                                 height: Math.round(width * root.ratio(modelData))
                                 radius: 0
-                                color: root.pal.bgAlt
-                                border.color: tileMouse.containsMouse ? root.pal.fg : root.pal.line
-                                border.width: 1
+                                color: root.pal.cardBg
+                                border.color: current ? root.pal.fg : (tileHover.hovered ? root.pal.fgDim : root.pal.line)
+                                border.width: current ? 2 : 1
                                 clip: true
+
+                                Behavior on border.color {
+                                    ColorAnimation { duration: 90 }
+                                }
+
+                                HoverHandler {
+                                    id: tileHover
+                                }
 
                                 Image {
                                     anchors.fill: parent
@@ -407,12 +426,101 @@ Item {
                                 }
 
                                 MouseArea {
-                                    id: tileMouse
                                     anchors.fill: parent
-                                    hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.picked(tile.modelData.id)
                                 }
+
+                                // Marca de favorito (visible siempre)
+                                Text {
+                                    visible: tile.fav && !tileHover.hovered
+                                    anchors.top: parent.top
+                                    anchors.right: parent.right
+                                    anchors.margins: 6
+                                    text: "\uF004"
+                                    color: root.pal.error
+                                    font.family: root.pal.fontFamily
+                                    font.pixelSize: 14
+                                }
+
+                                // Barra inferior al pasar el cursor
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    height: 28
+                                    color: root.pal.scrim
+                                    opacity: tileHover.hovered ? 1 : 0
+                                    visible: opacity > 0
+
+                                    Behavior on opacity {
+                                        NumberAnimation { duration: 90 }
+                                    }
+
+                                    Text {
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 8
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "#" + tile.modelData.id + (tile.modelData.r !== "" ? "  " + tile.modelData.r.toUpperCase() : "")
+                                        color: root.pal.fg
+                                        font.family: root.pal.fontFamily
+                                        font.pixelSize: 12
+                                    }
+
+                                    IconBtn {
+                                        pal: root.pal
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 28
+                                        height: 28
+                                        icon: tile.fav ? "\uF004" : "\uF08A"
+                                        iconColor: tile.fav ? root.pal.error : root.pal.fg
+                                        onClicked: root.favToggled(tile.modelData.id)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Esqueleto de carga (mientras llega la primera página)
+        Item {
+            id: skeleton
+            anchors.fill: grid
+            visible: root.busy && root.posts.length === 0
+
+            SequentialAnimation on opacity {
+                running: skeleton.visible
+                loops: Animation.Infinite
+                NumberAnimation { to: 0.45; duration: 650 }
+                NumberAnimation { to: 1.0; duration: 650 }
+            }
+
+            Row {
+                spacing: 6
+
+                Repeater {
+                    model: root.colCount
+
+                    delegate: Column {
+                        id: skCol
+                        required property int index
+                        width: root.colW
+                        spacing: 6
+
+                        Repeater {
+                            model: 6
+
+                            delegate: Rectangle {
+                                required property int index
+                                width: skCol.width
+                                height: Math.round(width * [1.4, 0.9, 1.2, 1.6, 1.0, 1.3][(index + skCol.index * 2) % 6])
+                                radius: 0
+                                color: root.pal.cardBg
+                                border.color: root.pal.line
+                                border.width: 1
                             }
                         }
                     }
@@ -426,7 +534,7 @@ Item {
             width: grid.width - 40
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            visible: root.posts.length === 0 && root.status !== ""
+            visible: root.posts.length === 0 && root.status !== "" && !root.busy
             text: root.status
             color: root.status.indexOf("Cargando") === 0 ? root.pal.fgDim : root.pal.fg
             font.family: root.pal.fontFamily
@@ -451,14 +559,14 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: 8
-            height: 76
+            height: 80
 
             Item {
                 id: pager
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
-                height: 32
+                height: 36
 
                 Btn {
                     id: prevBtn
@@ -514,7 +622,7 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                height: 32
+                height: 36
                 spacing: 6
 
                 Btn {

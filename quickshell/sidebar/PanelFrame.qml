@@ -1,7 +1,6 @@
 import QtQuick
 
-// Marco común de los paneles: fondo, borde del lado interior y transparencia
-// aplicada a todo el panel a la vez (igual que las ventanas de Hyprland).
+// Marco común de los paneles: fondo translúcido y borde del lado interior.
 Item {
     id: root
 
@@ -11,13 +10,11 @@ Item {
     signal escapePressed()
 
     focus: true
-    opacity: pal.panelOpacity
-    layer.enabled: true
     Keys.onEscapePressed: root.escapePressed()
 
     Rectangle {
         anchors.fill: parent
-        color: root.pal.bg
+        color: root.pal.panelBg
     }
 
     Item {

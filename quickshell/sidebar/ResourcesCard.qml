@@ -62,7 +62,7 @@ Rectangle {
 
     implicitHeight: col.implicitHeight + 24
     radius: 0
-    color: pal.bgAlt
+    color: pal.cardBg
     border.color: pal.line
     border.width: 1
 

@@ -93,6 +93,7 @@ in
     quickshell
     curl
     xdg-utils
+    epic-games-launcher
     (spotatui.overrideAttrs (oldAttrs: {
       buildFeatures = (oldAttrs.buildFeatures or [ ]) ++ [ "local-files" ];
     }))

@@ -50,7 +50,7 @@ Rectangle {
 
     implicitHeight: Math.min(maxHeight, Math.max(120, Math.round(width * lastRatio)))
     radius: 0
-    color: pal.bgAlt
+    color: pal.cardBg
     border.color: pal.line
     border.width: 1
 
