@@ -1,6 +1,6 @@
-# Askepios NixOS rice
+# Tayama — NixOS rice
 
-Configuración de NixOS minimalista, plana y monocromática: tinta oscura con texto crema, **sin bordes redondeados**, barra pegada al borde superior y animaciones rápidas. Todo se define de forma declarativa con flakes y Home Manager.
+Configuración de NixOS minimalista, plana y monocromática: tinta oscura con texto crema, **sin bordes redondeados** y animaciones rápidas. Todo es declarativo con flakes y Home Manager, y el escritorio funciona con un **shell propio escrito en Quickshell** (con Noctalia como alternativa).
 
 <!-- Agrega aquí una captura: ![screenshot](screenshots/desktop.png) -->
 
@@ -10,7 +10,8 @@ Configuración de NixOS minimalista, plana y monocromática: tinta oscura con te
 |---|---|
 | Sistema | NixOS 26.11 con flakes |
 | Gestor de ventanas | Hyprland (configuración en Lua) |
-| Shell / barra / launcher | [Noctalia](https://docs.noctalia.dev) v5 |
+| Shell (barra, lanzador, notificaciones, fondos, barras laterales) | Quickshell, shell propio `askepios` |
+| Shell alternativo | [Noctalia](https://docs.noctalia.dev) v5 (se activa con un interruptor) |
 | Dotfiles | Home Manager |
 | Terminal | kitty |
 | Editor | Doom Emacs con tema propio `tayama` |
@@ -19,46 +20,49 @@ Configuración de NixOS minimalista, plana y monocromática: tinta oscura con te
 | GTK / Qt | Adwaita oscuro, sin esquinas redondeadas |
 | Música | Spotify + spotatui |
 | Chat | Vesktop |
-| Barras laterales | QML |
 
-## Estética
+## El shell `askepios`
 
-- Paleta única que sale de un solo lugar (el bloque `let` de `home.nix`) y se reutiliza en Noctalia, kitty, GTK, QML, Hyprland y Emacs.
-- Barra superior minimalista.
-- Ventanas sin redondeo, borde de 1px y gaps mínimos.
-- Animaciones rápidas, tanto en Hyprland como en Noctalia.
+Un solo archivo de Quickshell (`quickshell/askepios/shell.qml`) que incluye:
 
-### Paleta
+- **Barra superior:** escritorios, reproductor con visualizador, clima, reloj, bandeja del sistema, batería y volumen.
+- **Lanzador de aplicaciones** y **menú de apagado**.
+- **Notificaciones** con avisos flotantes e historial.
+- **Fondos de pantalla:** los dibuja el propio shell y tiene selector.
+- **Barra derecha:** visor de Danbooru, reproductor, calendario, recursos del sistema e historial de notificaciones.
+- **Barra izquierda:** explorador de Danbooru y calculadora.
 
-| Rol | Color |
-|---|---|
-| Fondo | `#161614` |
-| Superficie | `#1e1e1b` |
-| Hover | `#2a2a26` |
-| Líneas / bordes | `#4a4943` |
-| Texto secundario | `#8e8b80` |
-| Texto | `#e9e4d4` |
-| Texto resaltado | `#f5f1e4` |
+> Los visores de Danbooru pueden mostrar contenido para adultos, según las etiquetas que busques.
 
-Los colores ANSI de la terminal son versiones apagadas (rojo `#b5655a`, verde `#8c9a76`, amarillo `#c4b184`, azul `#7f929e`) para mantener el aire blanco y negro.
+### Cambiar de shell
+
+En `home.nix`, al inicio:
+
+```nix
+shellChoice = "askepios"; # "noctalia" | "askepios"
+```
+
+Cambia la palabra, haz `rebuild` y reinicia sesión. Cada opción trae sus propios atajos.
 
 ## Estructura
 
 ```
 .
-|-- flake.nix                  # entradas y definición del sistema
-|-- flake.lock
-|-- configuration.nix          # configuración del sistema (paquetes, fuentes, servicios)
-|-- hardware-configuration.nix # específico de cada máquina
-|-- home.nix                   # usuario: Hyprland, Noctalia, kitty, GTK, paleta
-|-- Quickshell                 # Directoria con multiples archivos qml para las barras
-|-- emacs/
-    └── tayama-theme.el        # tema de Emacs para Doom
+├── flake.nix
+├── flake.lock
+├── configuration.nix          # sistema: paquetes, fuentes, servicios
+├── hardware-configuration.nix # específico de cada máquina
+├── home.nix                   # usuario: Hyprland, kitty, GTK, paleta, atajos
+├── emacs/
+│   └── tayama-theme.el        # tema de Emacs para Doom
+└── quickshell/
+    ├── askepios/shell.qml     # el shell propio
+    └── sidebar/               # paneles laterales que se usan con Noctalia
 ```
 
 ## Instalación
 
-> Esta config está hecha para **mi** laptop. Antes de usarla, cambia lo que se indica abajo.
+> Esta config es para **mi** laptop. Cambia lo que se indica abajo antes de usarla.
 
 1. Clona el repositorio:
    ```
@@ -69,7 +73,7 @@ Los colores ANSI de la terminal son versiones apagadas (rojo `#b5655a`, verde `#
    ```
    sudo nixos-generate-config --show-hardware-config > hardware-configuration.nix
    ```
-3. Edita lo personal (ver la sección siguiente).
+3. Edita lo personal (ver abajo).
 4. Aplica:
    ```
    git add .
@@ -84,59 +88,79 @@ Los colores ANSI de la terminal son versiones apagadas (rojo `#b5655a`, verde `#
 En `home.nix`:
 
 - **Usuario:** `askepios` aparece en `home.username`, `home.homeDirectory` y en la ruta del wallpaper.
-- **Wallpaper:** la variable `wallpaper` del bloque `let` apunta a `~/Pictures/Wallpapers/tayama.jpg`. Pon tu imagen en esa ruta o cambia la variable.
-- **Monitor:** en `monitor`, `eDP-1`, `1920x1080@144` y la escala. Revisa los tuyos con `hyprctl monitors`.
-- **Teclado:** el layout es `us` con variante **Dvorak**. Si usas otro, cambia `kb_layout` y `kb_variant`.
-- **Alias `rebuild`:** usa el host `nixos`. Si tu host se llama distinto, ajusta `flake.nix` y el alias.
-- **Inicio automático:** el bloque `on = { ... "hyprland.start" ... }` abre mis apps (navegador, Vesktop, Spotify, htop). Quita o cambia lo que no uses.
-- **SSH:** el bloque `programs.ssh` usa mi clave `~/.ssh/id_ed25519` para GitHub.
+- **Monitor:** `monitor` (`eDP-1`, `1920x1080@144`). Revisa los tuyos con `hyprctl monitors`.
+- **Teclado:** layout `us` con variante **Dvorak**. Cambia `kb_layout` y `kb_variant`.
+- **Alias `rebuild`:** usa el host `nixos`.
+- **Inicio automático:** el bloque `hyprland.start` abre mis apps (navegador, Spotify, htop, Vesktop).
+- **SSH:** el bloque `programs.ssh` usa mi clave para GitHub.
 
-En `configuration.nix`: usuario, zona horaria, locale y los paquetes que prefieras.
+En `quickshell/askepios/shell.qml`:
+
+- **Clima:** las coordenadas de la URL de `wttr.in` son de mi ciudad. Cambia las tuyas.
+- **Fondos:** el selector lee `~/Pictures/Wallpapers`.
 
 ## Atajos de teclado
 
 | Atajo | Acción |
 |---|---|
 | `SUPER + Enter` | Abrir kitty |
-| `SUPER` (solo) | Launcher de Noctalia |
-| `SUPER + Esc` | Menú de sesión |
+| `SUPER` (solo) | Lanzador de aplicaciones |
+| `SUPER + Esc` | Menú de apagado |
+| `SUPER + R` | Barra derecha |
+| `SUPER + L` | Barra izquierda |
+| `SUPER + N` | Notificaciones |
+| `SUPER + W` | Selector de fondos |
+| `Print` o `SUPER + SHIFT + S` | Captura de una zona |
+| `SUPER + Print` | Captura de pantalla completa |
 | `SUPER + Q` | Cerrar ventana |
+| `SUPER + F` | Pantalla completa |
 | `SUPER + Space` | Alternar ventana flotante |
 | `SUPER + 1…9, 0` | Ir al escritorio 1…10 |
 | `SUPER + SHIFT + 1…9, 0` | Mover la ventana a ese escritorio |
 | `SUPER + CTRL + flechas` | Mover ventana |
 | `SUPER + SHIFT + flechas` | Redimensionar ventana |
-| `SUPER + clic izq / der` | Arrastrar / redimensionar con el mouse |
-| `Print` / `SUPER + Print` | Captura de región / pantalla completa |
 | `F2` / `F3` | Bajar / subir volumen |
 | `F5` / `F6` | Bajar / subir brillo |
-| `SUPER + E` | Abrir emacs |
-| `SUPER + SHIFT + E`| Abrir luciole(Explorador de archivos) |
 
-El trackpad usa scroll natural (invertido).
+Las capturas se guardan en `~/Pictures/Screenshots` y se copian al portapapeles.
+
+## Editar el shell
+
+El archivo instalado por Nix es de solo lectura, así que para probar cambios en vivo, sin `rebuild`:
+
+```
+pkill -f "qs -c askepios"
+qs -p ~/nixos/quickshell/askepios
+```
+
+Quickshell recarga cada vez que guardas, y los errores salen en esa terminal. Cuando algo te guste: `git add .`, `rebuild` y reinicia sesión.
+
+Los colores están al inicio de `shell.qml` (bloque `TEMA`). Ojo: en QML un color con transparencia se escribe `#AARRGGBB`, con la opacidad primero.
 
 ## Doom Emacs
 
-Doom **no** se instala desde Nix: se instala aparte.
+Doom **no** se instala desde Nix:
 
 ```
 git clone --depth 1 https://github.com/doomemacs/doomemacs ~/.config/emacs
 ~/.config/emacs/bin/doom install
 ```
 
-El tema `tayama` se copia solo a `~/.config/doom/themes/`. Para activarlo, agrega esto a `~/.config/doom/config.el`:
+El tema `tayama` se copia solo a `~/.config/doom/themes/`. Actívalo en `~/.config/doom/config.el`:
 
 ```elisp
 (setq doom-theme 'tayama)
 (setq doom-font (font-spec :family "Iosevka Nerd Font Mono" :size 16))
-(setq display-line-numbers-type 'relative)
 ```
-
-Doom necesita `git`, `ripgrep` y `fd`.
 
 ## Notas
 
 - **Discord:** el paquete `discord` de nixpkgs dio errores (`Cannot find module 'discord_desktop_core'`), por eso uso Vesktop.
-- **Noctalia:** la GUI de ajustes guarda en `~/.local/state/noctalia/`. Si algo no cambia al editar `home.nix`, revisa ahí.
+- **Cursor:** se fija con `home.pointerCursor` y las variables `XCURSOR_*`. Hay que cerrar sesión y volver a entrar para que cambie.
 - **Rollback:** si algo se rompe, `sudo nixos-rebuild switch --rollback` vuelve a la generación anterior.
+- **Sin bloqueo automático:** el shell propio no trae pantalla de bloqueo ni gestión de inactividad. Noctalia sí los trae.
 
+## Créditos
+
+- Inspiración visual: [ArchEclipse](https://github.com/AymanLyesri/ArchEclipse) y un rice monocromático visto en r/unixporn.
+- [Quickshell](https://quickshell.org), [Hyprland](https://hypr.land), [Home Manager](https://github.com/nix-community/home-manager), [Doom Emacs](https://github.com/doomemacs/doomemacs), [Noctalia](https://github.com/noctalia-dev/noctalia) y [Phinger Cursors](https://github.com/phisch/phinger-cursors).

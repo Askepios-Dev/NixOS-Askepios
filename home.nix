@@ -78,6 +78,147 @@ let
     ) 10
   );
 
+  # ┌──────────────────────────────────────────────────────────┐
+  # │  SHELL DEL ESCRITORIO: "noctalia" o "askepios"           │
+  # │  Cambia esta palabra y haz rebuild para alternar.        │
+  # └──────────────────────────────────────────────────────────┘
+  shellChoice = "askepios";
+
+  qsIpc =
+    target:
+    lib.generators.mkLuaInline ''hl.dsp.exec_cmd("qs -c askepios ipc call ${target} toggle")'';
+
+  screenshotRegion = pkgs.writeShellScript "screenshot-region" ''
+    mkdir -p "$HOME/Pictures/Screenshots"
+    f="$HOME/Pictures/Screenshots/$(date +%F_%H-%M-%S).png"
+    g="$(${pkgs.slurp}/bin/slurp)" || exit 0
+    ${pkgs.grim}/bin/grim -g "$g" "$f" \
+      && ${pkgs.wl-clipboard}/bin/wl-copy < "$f" \
+      && ${pkgs.libnotify}/bin/notify-send -i "$f" "Screenshot" "Saved and copied to clipboard"
+  '';
+
+  screenshotFull = pkgs.writeShellScript "screenshot-full" ''
+    mkdir -p "$HOME/Pictures/Screenshots"
+    f="$HOME/Pictures/Screenshots/$(date +%F_%H-%M-%S).png"
+    ${pkgs.grim}/bin/grim "$f" \
+      && ${pkgs.wl-clipboard}/bin/wl-copy < "$f" \
+      && ${pkgs.libnotify}/bin/notify-send -i "$f" "Screenshot" "Saved and copied to clipboard"
+  '';
+
+  # Atajos cuando el shell es Noctalia (los de antes, sin cambios)
+  noctaliaBinds = [
+        {
+          _args = [
+            "SUPER + E"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia")'')
+          ];
+        }
+        {
+          _args = [
+            "Super_L"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle launcher")'')
+            (lib.generators.mkLuaInline "{ release = true }")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + ESCAPE"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle session")'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + L"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("qs -c sidebar ipc call booru toggle")'')
+          ];
+        }
+        {
+          _args = [
+            "Print"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg screenshot-region")'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + Print"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen")'')
+          ];
+        }
+        {
+          _args = [
+            "SUPER + R"
+            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("qs -c sidebar ipc call sidebar toggle")'')
+          ];
+        }
+  ];
+
+  # Atajos cuando el shell es el tuyo (askepios)
+  askepiosBinds = [
+    {
+      _args = [
+        "Super_L"
+        (qsIpc "launcher")
+        (lib.generators.mkLuaInline "{ release = true }")
+      ];
+    }
+    {
+      _args = [
+        "SUPER + ESCAPE"
+        (qsIpc "power")
+      ];
+    }
+    {
+      _args = [
+        "SUPER + R"
+        (qsIpc "sidebar")
+      ];
+    }
+    {
+      _args = [
+        "SUPER + L"
+        (qsIpc "leftbar")
+      ];
+    }
+    {
+      _args = [
+        "SUPER + N"
+        (qsIpc "notifications")
+      ];
+    }
+    {
+      _args = [
+        "SUPER + W"
+        (qsIpc "wallpapers")
+      ];
+    }
+    {
+      _args = [
+        "Print"
+        (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("${screenshotRegion}")'')
+      ];
+    }
+    {
+      _args = [
+        "SUPER + SHIFT + S"
+        (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("${screenshotRegion}")'')
+      ];
+    }
+    {
+      _args = [
+        "SUPER + Print"
+        (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("${screenshotFull}")'')
+      ];
+    }
+  ];
+
+  shellBinds = if shellChoice == "noctalia" then noctaliaBinds else askepiosBinds;
+
+  startShell =
+    if shellChoice == "noctalia" then
+      ''hl.exec_cmd("noctalia") hl.exec_cmd("qs -c sidebar")''
+    else
+      ''hl.exec_cmd("qs -c askepios")'';
+
   wallpaper = "/home/askepios/Pictures/Wallpapers/tayama.jpg";
   uiFont = "Iosevka Nerd Font";
   monoFont = "Iosevka Nerd Font Mono";
@@ -94,6 +235,10 @@ in
     curl
     xdg-utils
     epic-games-launcher
+    wl-clipboard
+    grim
+    slurp
+    libnotify
     (spotatui.overrideAttrs (oldAttrs: {
       buildFeatures = (oldAttrs.buildFeatures or [ ]) ++ [ "local-files" ];
     }))
@@ -101,6 +246,7 @@ in
 
   xdg.configFile."doom/themes/tayama-theme.el".source = ./emacs/tayama-theme.el;
   xdg.configFile."quickshell/sidebar".source = ./quickshell/sidebar;
+  xdg.configFile."quickshell/askepios".source = ./quickshell/askepios;
 
   # ── Archivos que viajan con el flake ──────────────────────────
   # home.file.".local/share/wallpapers/tayama.jpg".source = ./wallpapers/tayama.jpg;
@@ -399,27 +545,8 @@ in
             (lib.generators.mkLuaInline "hl.dsp.exit()")
           ];
         }
-        {
-          _args = [
-            "SUPER + E"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia")'')
-          ];
-        }
 
         # --- Launcher de Noctalia con solo SUPER ---
-        {
-          _args = [
-            "Super_L"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle launcher")'')
-            (lib.generators.mkLuaInline "{ release = true }")
-          ];
-        }
-        {
-          _args = [
-            "SUPER + ESCAPE"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg panel-toggle session")'')
-          ];
-        }
 
         # --- Mover ventanas ---
         {
@@ -529,34 +656,10 @@ in
           ];
         }
 
-        {
-          _args = [
-            "SUPER + L"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("qs -c sidebar ipc call booru toggle")'')
-          ];
-        }
 
         # --- Capturas ---
-        {
-          _args = [
-            "Print"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg screenshot-region")'')
-          ];
-        }
-        {
-          _args = [
-            "SUPER + Print"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen")'')
-          ];
-        }
 
         # --- Barra lateral
-        {
-          _args = [
-            "SUPER + R"
-            (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("qs -c sidebar ipc call sidebar toggle")'')
-          ];
-        }
 
         # --- NUEVO: Alternar ventana flotante con SUPER + Space ---
         {
@@ -566,7 +669,8 @@ in
           ];
         }
       ]
-      ++ workspaceBinds;
+      ++ workspaceBinds
+      ++ shellBinds;
 
       # --- Ejecutar Noctalia al iniciar ---
       on = {
@@ -574,8 +678,7 @@ in
           "hyprland.start"
           (lib.generators.mkLuaInline ''
             function()
-               hl.exec_cmd("qs -c sidebar")
-               hl.exec_cmd("noctalia")
+               ${startShell}
                hl.exec_cmd("helium", { workspace = "2 silent" })
                hl.exec_cmd("spotify", { workspace = "4 silent" })
                hl.exec_cmd("kitty -e htop", { workspace = "5 silent" })
@@ -840,7 +943,7 @@ in
   # │  CONFIGURACIÓN DE NOCTALIA                               │
   # └──────────────────────────────────────────────────────────┘
   programs.noctalia = {
-    enable = true;
+    enable = shellChoice == "noctalia";
     settings = {
       theme = {
         mode = "dark";

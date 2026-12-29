@@ -162,6 +162,7 @@
     #------------
     brightnessctl
     nicotine-plus
+    cmatrix
   ];
 
   # Carga automática del entorno de cada proyecto (flakes / nix develop)
