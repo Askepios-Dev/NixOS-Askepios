@@ -1042,6 +1042,24 @@ ShellRoot {
     property var filteredLauncherApps: []
     property string launcherHeader: "Applications"
 
+    // El catalogo de apps tarda unos segundos en cargarse tras iniciar sesion
+    Timer {
+        id: launcherRefreshTimer
+        interval: 250
+        onTriggered: {
+            if (typeof launcherSearch !== "undefined" && launcherSearch)
+                root.refreshLauncherApps()
+        }
+    }
+
+    Connections {
+        target: DesktopEntries.applications
+
+        function onValuesChanged() {
+            launcherRefreshTimer.restart()
+        }
+    }
+
     function refreshLauncherApps() {
         var apps = []
 
@@ -1788,6 +1806,28 @@ ShellRoot {
 
     // el objeto de Hyprland para ese id (null si el escritorio esta vacio
     // y no existe todavia)
+
+    // Al abrir, cerrar o mover una ventana se vuelve a consultar a Hyprland
+    Timer {
+        id: wsRefreshTimer
+        interval: 120
+        onTriggered: {
+            Hyprland.refreshToplevels()
+            Hyprland.refreshWorkspaces()
+        }
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event) {
+            var n = event.name
+            if (n === "openwindow" || n === "closewindow"
+                    || n === "movewindow" || n === "movewindowv2")
+                wsRefreshTimer.restart()
+        }
+    }
+
     function wsObject(id) {
         var list = Hyprland.workspaces.values
 
@@ -3297,13 +3337,17 @@ ShellRoot {
                             readonly property var ws: root.wsObject(modelData)
 
                             // 3 estados: enfocado / con ventanas / vacio
+
                             readonly property bool focused: ws ? ws.focused : false
                             readonly property bool urgent: ws ? ws.urgent : false
 
-                            readonly property bool occupied:
+                            readonly property int topCount:
                                 (ws && ws.toplevels && ws.toplevels.values)
-                                    ? ws.toplevels.values.length > 0
-                                    : false
+                                    ? ws.toplevels.values.length : 0
+                            readonly property int ipcCount:
+                                (ws && ws.lastIpcObject && ws.lastIpcObject.windows !== undefined)
+                                    ? ws.lastIpcObject.windows : 0
+                            readonly property bool occupied: Math.max(topCount, ipcCount) > 0
 
                             Layout.preferredWidth: focused ? 30 : 20
                             Layout.preferredHeight: 20
