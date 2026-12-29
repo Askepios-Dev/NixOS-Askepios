@@ -16,22 +16,22 @@ ShellRoot {
     // TEMA 
     // =========================================================
 
-    readonly property color accent: "#f3d9ff"
-    readonly property color accentText: "#1a1a1a"
-    readonly property color bg: "#f01a1a1a"
-    readonly property color bgBar: "#d91a1a1a"
-    readonly property color surface: "#2a2a2a"
-    readonly property color surfaceHi: "#383838"
+    readonly property color accent: "#e9e4d4"
+    readonly property color accentText: "#161614"
+    readonly property color bg: "#f0161614"
+    readonly property color bgBar: "#d9161614"
+    readonly property color surface: "#1e1e1b"
+    readonly property color surfaceHi: "#2a2a26"
 
     // Sidebar translucida. Formato #AARRGGBB: AA = opacidad (ff = solida,
     // 00 = invisible). Sube o baja AA para ajustar la transparencia.
-    readonly property color sidebarBg: "#cc1a1a1a"
-    readonly property color sidebarSurface: "#b32a2a2a"
-    readonly property color sidebarSurfaceHi: "#b3383838"
-    readonly property color border: "#3d3d3d"
-    readonly property color textDim: "#9a9a9a"
-    readonly property color danger: "#ff6b6b"
-    readonly property int radius: 3
+    readonly property color sidebarBg: "#cc161614"
+    readonly property color sidebarSurface: "#b31e1e1b"
+    readonly property color sidebarSurfaceHi: "#b32a2a26"
+    readonly property color border: "#4a4943"
+    readonly property color textDim: "#8e8b80"
+    readonly property color danger: "#c9695c"
+    readonly property int radius: 0
     readonly property string fontFamily: "Iosevka Nerd Font Mono"
 
     readonly property string home: Quickshell.env("HOME")
